@@ -66,6 +66,7 @@ Each personal link gets its own title and description, for example `Dear Mr. Ngu
 
 - **Browser tab and JavaScript-aware consumers:** [`src/utils/page-meta.ts`](src/utils/page-meta.ts) updates `<title>` and the description, Open Graph and Twitter tags when the page loads.
 - **Link previews (Slack, Messenger, Zalo, iMessage...):** these crawlers do not run JavaScript, so the Netlify Edge Function [`netlify/edge-functions/page-meta.ts`](netlify/edge-functions/page-meta.ts) writes the same tags into the HTML on the server. It needs no setup beyond deploying to Netlify, and it only works there: `pnpm dev` and `pnpm preview` update the tab title but not the preview.
+- The preview image is [`public/og-image.jpg`](public/og-image.jpg), 1200×630 and under 100 KB, hosted on the site itself. Facebook and Messenger can reject large or slow third-party images.
 - `/` keeps the default metadata from `index.html`. Chat apps cache previews, so a link shared before this change may keep its old preview until the cache refreshes.
 
 ### Hosting

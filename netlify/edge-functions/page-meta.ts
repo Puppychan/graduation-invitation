@@ -22,5 +22,5 @@ export default async (
 
 export const config = {
   path: "/*",
-  excludedPath: ["/assets/*", "/fonts/*", "/models/*", "/textures/*", "/icons/*", "/manifest.webmanifest"],
+  excludedPath: ["/assets/*", "/fonts/*", "/models/*", "/textures/*", "/icons/*", "/og-image.jpg", "/manifest.webmanifest"],
 };
