@@ -29,6 +29,32 @@
   }
 }
 
+/* Gummy buttons: squash on press, springy overshoot on release. */
+@utility gummy {
+  transition-property: scale, background-color, opacity, box-shadow,
+    --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+  transition-duration: 550ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+  transition-timing-function: cubic-bezier(0.34, 1.9, 0.5, 1), ease, ease, ease,
+    ease, ease, ease;
+
+  @media (hover: hover) {
+    &:enabled:hover {
+      scale: 1.08;
+    }
+  }
+  &:enabled:active {
+    scale: 1.14 0.8;
+    transition-duration: 90ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+    transition-timing-function: ease-out, ease, ease, ease, ease, ease, ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:enabled:hover,
+    &:enabled:active {
+      scale: 1;
+    }
+  }
+}
+
 @layer components {
   .bar-container {
     @apply px-2 md:px-6 lg:px-8 w-full;
@@ -50,9 +76,8 @@
     @apply bg-[#a688aa] hover:bg-[#937294] dark:bg-[#ffb6c1] dark:hover:bg-[#f794ac];
     @apply text-fuchsia-100 dark:text-slate-700;
     @apply text-lg md:text-xl lg:text-2xl p-2;
-    @apply rounded-full shadow drop-shadow transition-all;
-    @apply active:scale-90;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed duration-75;
+    @apply rounded-full shadow drop-shadow gummy;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .instruction-row {

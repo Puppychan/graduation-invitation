@@ -84,7 +84,7 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
           bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 
           text-white 
           font-medium rounded-xl shadow-lg 
-          transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+          gummy"
         >
           Got it!
         </button>

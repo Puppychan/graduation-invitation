@@ -11,7 +11,7 @@ export default function TopBar() {
       className="bar-container absolute top-0 left-0
       flex-between-center"
     >
-      <button onClick={() => setShowInstructions(true)} className="hover:opacity-70">
+      <button onClick={() => setShowInstructions(true)} className="gummy hover:opacity-70">
         <IoMdInformationCircleOutline className="display-text-color display-icon" />
       </button>
 
