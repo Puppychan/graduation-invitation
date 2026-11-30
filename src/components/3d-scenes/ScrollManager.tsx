@@ -1,5 +1,6 @@
 import { CameraControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
+import { useAspectFit } from "../../utils/screen-fit";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { ComponentRef } from "react";
 import * as THREE from "three";
@@ -21,7 +22,8 @@ interface SceneProps {
 
 // The user may rotate freely (360° around the slide) but can only zoom a
 // little in / out around each slide's own viewing distance.
-const ZOOM_RANGE = 11; // world units closer / further
+const ZOOM_IN = 0.6; // closest: 60% of the slide's own distance
+const ZOOM_OUT = 1.25; // furthest: 125% of it
 const MIN_POLAR = THREE.MathUtils.degToRad(10); // keep clear of the poles so
 const MAX_POLAR = THREE.MathUtils.degToRad(170); // the camera never flips
 
@@ -37,7 +39,7 @@ const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 interface Flight {
   startedAt: number;
   index: number;
-  offset: THREE.Vector3;
+  baseDistance: number;
   fromPos: THREE.Vector3;
   fromTarget: THREE.Vector3;
   toPos: THREE.Vector3;
@@ -58,8 +60,8 @@ function applyLimits(controls: Controls, distance: number | null) {
     controls.minDistance = 0;
     controls.maxDistance = Infinity;
   } else {
-    controls.minDistance = Math.max(1, distance - ZOOM_RANGE);
-    controls.maxDistance = distance + ZOOM_RANGE;
+    controls.minDistance = Math.max(1, distance * ZOOM_IN);
+    controls.maxDistance = distance * ZOOM_OUT;
   }
 }
 
@@ -74,8 +76,20 @@ export function CustomCameraControls({
 }: SceneProps) {
   const controlsRef = useRef<Controls | null>(null);
   const flightRef = useRef<Flight | null>(null);
+  const baseDistance = useRef(0); // current slide's design distance, unfitted
+  const { fit } = useAspectFit();
+  const fitRef = useRef(fit);
   const tmpPos = useMemo(() => new THREE.Vector3(), []);
   const tmpTarget = useMemo(() => new THREE.Vector3(), []);
+
+  // Keep the slide framed for the current aspect (limits follow the distance)
+  const refit = useCallback((animate: boolean) => {
+    const controls = controlsRef.current;
+    if (!controls || baseDistance.current === 0) return;
+    const distance = baseDistance.current * fitRef.current;
+    applyLimits(controls, distance);
+    controls.dollyTo(distance, animate);
+  }, []);
 
   // Arrive: re-lock zoom around the new slide and hand control back
   const finishFlight = useCallback(
@@ -84,14 +98,15 @@ export function CustomCameraControls({
       flightRef.current = null;
       if (controls) {
         controls.normalizeRotations();
-        applyLimits(controls, flight.offset.length());
+        baseDistance.current = flight.baseDistance;
+        refit(false);
         controls.enabled = true;
       }
       setCurrentSection(flight.index);
       setIsClickedNavButton(0);
       onMovingChange?.(false);
     },
-    [onMovingChange, setCurrentSection, setIsClickedNavButton]
+    [onMovingChange, refit, setCurrentSection, setIsClickedNavButton]
   );
 
   // Start flying to a slide. Returns false if it can't start (busy / no-op).
@@ -104,6 +119,7 @@ export function CustomCameraControls({
 
       const offset = sectionOffsets[index];
       const toTarget = sectionPositions[index].clone();
+      const fittedOffset = offset.clone().multiplyScalar(fitRef.current);
 
       // No input and no limits while flying; keep the short way round
       controls.enabled = false;
@@ -113,10 +129,10 @@ export function CustomCameraControls({
       flightRef.current = {
         startedAt: performance.now(),
         index,
-        offset,
+        baseDistance: offset.length(),
         fromPos: controls.getPosition(new THREE.Vector3()),
         fromTarget: controls.getTarget(new THREE.Vector3()),
-        toPos: toTarget.clone().add(offset),
+        toPos: toTarget.clone().add(fittedOffset),
         toTarget,
       };
       onMovingChange?.(true);
@@ -124,6 +140,12 @@ export function CustomCameraControls({
     },
     [currentSection, onMovingChange, sectionOffsets, sectionPositions]
   );
+
+  // React to resize / rotation: r3f updates `size`, we re-frame the slide
+  useEffect(() => {
+    fitRef.current = fit;
+    if (!flightRef.current) refit(true);
+  }, [fit, refit]);
 
   // Drive the flight with an eased, wall-clock timed interpolation
   useFrame(() => {
@@ -215,12 +237,13 @@ export function CustomCameraControls({
       .add(dir.multiplyScalar(cam.distanceTo(sectionPositions[0])));
     controls.setLookAt(cam.x, cam.y, cam.z, pivot.x, pivot.y, pivot.z, false);
 
-    // Smooth zoom/rotation, then limit zoom to a small window around that view
+    // Smooth zoom/rotation, then frame for this aspect with a small zoom window
     controls.dollySpeed = DOLLY_SPEED;
     controls.smoothTime = SMOOTH_TIME;
     controls.draggingSmoothTime = DRAG_SMOOTH_TIME;
-    applyLimits(controls, controls.distance);
-  }, [sectionPositions]);
+    baseDistance.current = controls.distance;
+    refit(false);
+  }, [refit, sectionPositions]);
 
   return (
     <CameraControls

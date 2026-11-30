@@ -3,6 +3,7 @@ import { memo, Suspense, useMemo, useRef } from "react";
 import { Mesh } from "three";
 import { useMediaQuery } from "react-responsive";
 import { SCREEN_SIZES } from "../../utils/screen-size-constants";
+import { useAspectFit } from "../../utils/screen-fit";
 import { samePropsByValue } from "../../utils/memo-props";
 
 interface GumTextProps {
@@ -23,6 +24,7 @@ function GumText({
   const ref = useRef<Mesh>(null);
   const matcapTexture = useTexture("/textures/CB5E3B_FABC7A_EF965E_F4A46C.png");
 
+  const { fit } = useAspectFit();
   const isSmall = useMediaQuery({ maxWidth: SCREEN_SIZES.SMALL });
   const isMobile = useMediaQuery({
     minWidth: SCREEN_SIZES.SMALL,
@@ -33,16 +35,14 @@ function GumText({
     maxWidth: SCREEN_SIZES.TABLET,
   });
 
+  // Width-based shrink, times the camera back-off so lettering keeps its size
   const responsiveSize = useMemo(() => {
-    if (isSmall) {
-      return size * 0.3;
-    } else if (isMobile) {
-      return size * 0.5;
-    } else if (isTablet) {
-      return size * 0.7;
-    }
-    return size;
-  }, [isMobile, isSmall, isTablet, size]);
+    let factor = 1;
+    if (isSmall) factor = 0.3;
+    else if (isMobile) factor = 0.5;
+    else if (isTablet) factor = 0.7;
+    return size * factor * fit;
+  }, [fit, isMobile, isSmall, isTablet, size]);
 
   if (!matcapTexture) return null;
 

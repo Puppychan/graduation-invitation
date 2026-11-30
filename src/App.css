@@ -66,6 +66,12 @@
   }
 }
 
+/* Full viewport height: dvh where supported, plain vh elsewhere. */
+@utility h-app {
+  height: 100vh;
+  height: 100dvh;
+}
+
 /* Gummy buttons: squash on press, springy overshoot on release. */
 @utility gummy {
   transition-property: scale, background-color, opacity, box-shadow,
@@ -130,6 +136,7 @@
       rgb(214 190 255 / 0.55)
     );
     color: #4a1d5c;
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
     backdrop-filter: blur(18px) saturate(1.5);
     box-shadow:
       0 24px 70px -12px rgb(255 105 180 / 0.5),

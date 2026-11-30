@@ -8,6 +8,7 @@ import { Grass } from "../components/3d-models/Grass";
 import RMITCampus from "../components/3d-shapes/RMITCampus";
 import { RMIT3DText } from "../components/3d-shapes/RMIT3DText";
 import { RMITConfetti } from "../components/3d-shapes/RMITConfetti";
+import { scaled } from "../utils/quality";
 
 interface SchoolSectionProps {
   position: [number, number, number];
@@ -40,7 +41,7 @@ function SchoolSection({ position }: SchoolSectionProps) {
 
       {/* Physics for the graduate hats and other elements */}
       <Physics gravity={[0, -0.5, 0]}>
-        <RMITConfetti count={150} />
+        <RMITConfetti count={scaled(150)} />
 
         {/* RMIT Campus model in the background */}
         <RMITCampus position={[0, 0, -3]} scale={0.8} />
@@ -54,7 +55,7 @@ function SchoolSection({ position }: SchoolSectionProps) {
 
       {/* Sparkles for magical effect around the RMIT card */}
       <Sparkles
-        count={100}
+        count={scaled(100)}
         scale={[8, 6, 1]}
         size={10}
         speed={0.3}

@@ -5,7 +5,6 @@
 
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -23,8 +22,27 @@ body {
 @media (prefers-color-scheme: light) {
   :root {
     color: #213547;
-    background-color: #ffffff;
   }
+}
+
+/* Page-level gradient so no frame is ever flat. Literal colors let browsers
+   without `in oklab` drop that line and keep the plain gradient above it. */
+html {
+  background: linear-gradient(to bottom right, #cffafe, #c7d2fe, #fecdd3) fixed;
+  background: linear-gradient(to bottom right in oklab, #cffafe, #c7d2fe, #fecdd3) fixed;
+}
+html.dark {
+  background: linear-gradient(to bottom right, #020617, #312e81, #172554) fixed;
+  background: linear-gradient(to bottom right in oklab, #020617, #312e81, #172554) fixed;
+}
+
+/* Touch: the canvas owns drag/pinch; no page bounce or tap flash on mobile. */
+canvas {
+  touch-action: none;
+}
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Freeze CSS animations while the tab is hidden or the window unfocused. */

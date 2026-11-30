@@ -17,6 +17,7 @@ import "../utils/preload-assets";
 import TopBar from "../components/TopBar";
 import FrameGovernor from "../components/3d-scenes/FrameGovernor";
 import { usePageActive } from "../utils/page-activity";
+import { quality, scaled } from "../utils/quality";
 
 
 export default function Home() {
@@ -53,9 +54,18 @@ export default function Home() {
   }, []);
 
   return (
-    <div className={twMerge(`w-screen relative`, theme.background, "h-[80vh] lg:h-screen")}>
+    <div className={twMerge(`w-screen relative`, theme.background, "h-app")}>
       {/* <div className="w-screen h-screen bg-gradient-to-br from-slate-950 via-indigo-900 to-blue-950"> */}
-      <Canvas dpr={[1, 2]} frameloop="never">
+      <Canvas
+        dpr={[1, quality.maxDpr]}
+        frameloop="never"
+        onCreated={({ gl }) => {
+          // Let the browser restore a lost context (mobile backgrounding)
+          gl.domElement.addEventListener("webglcontextlost", (e) =>
+            e.preventDefault()
+          );
+        }}
+      >
         <FrameGovernor active={isPageActive} />
         <Suspense fallback={null}>
           <Scene
@@ -76,7 +86,7 @@ export default function Home() {
             <Stars
               radius={300} // Radius of the inner sphere (default=100)
               depth={60} // Depth of area where stars should fit (default=50)
-              count={5000} // Amount of stars (default=5000)
+              count={scaled(5000)} // Amount of stars (default=5000)
               factor={10} // Scale factor of the stars (default=4)
               saturation={0} // Saturation 0-1 (default=0)
               fade // Faded dots
@@ -100,7 +110,7 @@ export default function Home() {
         <hemisphereLight intensity={0.2} color="#eaeaea" groundColor="blue" />
 
         {/* Post-processing bloom for the glow */}
-        <EffectComposer>
+        <EffectComposer multisampling={quality.multisampling}>
           <Bloom luminanceThreshold={0.2} intensity={1} radius={1} />
         </EffectComposer>
       </Canvas>

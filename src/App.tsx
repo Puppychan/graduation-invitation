@@ -5,6 +5,9 @@ import { darkTheme, lightTheme } from "./utils/color";
 import IntroTypeScreen from "./screens/IntroTypeScreen";
 import useViewportHeight from "./utils/useViewportHeight";
 import StarryBackground from "./components/StarryBackground";
+import ErrorBoundary from "./components/ErrorBoundary";
+import FallbackScreen from "./screens/FallbackScreen";
+import { hasWebGL2 } from "./utils/webgl";
 
 // The 3D scene (three.js + drei) is heavy and only needed after the intro,
 // so keep it out of the initial bundle.
@@ -62,10 +65,14 @@ function App() {
           <StarryBackground />
           <IntroTypeScreen onComplete={handleWelcomeComplete} />
         </div>
+      ) : hasWebGL2() ? (
+        <ErrorBoundary fallback={<FallbackScreen reason="error" />}>
+          <Suspense fallback={null}>
+            <Home />
+          </Suspense>
+        </ErrorBoundary>
       ) : (
-        <Suspense fallback={null}>
-          <Home />
-        </Suspense>
+        <FallbackScreen reason="webgl" />
       )}
     </ThemeContext.Provider>
   );

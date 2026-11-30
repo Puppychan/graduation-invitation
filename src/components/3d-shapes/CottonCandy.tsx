@@ -1,5 +1,6 @@
 import { Cloud, Float } from "@react-three/drei";
 import { memo, useState } from "react";
+import { quality } from "../../utils/quality";
 
 interface CottonCandyProps {
   position?: [number, number, number];
@@ -26,7 +27,7 @@ function CottonCandy({
       <group position={position} scale={scale}>
         <Cloud
           seed={seed}
-          segments={10}
+          segments={quality.cloudSegments}
           bounds={CLOUD_BOUNDS}
           volume={6}
           color={color}

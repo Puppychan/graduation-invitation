@@ -6,6 +6,7 @@ import CottonCandy from "../components/3d-shapes/CottonCandy";
 import { Sparkles } from "@react-three/drei";
 import { memo, useMemo } from "react";
 import { bubbleColors } from "../utils/color";
+import { scaled } from "../utils/quality";
 import JellyCandy from "../components/3d-shapes/JellyCandy";
 
 // Welcome Section
@@ -16,7 +17,7 @@ function WelcomeSection({
 }) {
   // Create a bunch of bubbles for decoration
   const bubbles = useMemo(() => {
-    const arr = Array.from({ length: 30 }, () => {
+    const arr = Array.from({ length: scaled(30) }, () => {
       return {
         position: [
           (Math.random() - 0.5) * 15,
@@ -57,10 +58,10 @@ function WelcomeSection({
         {/* <GumText position={[0, -2, 0]} text="DREAMS" /> */}
 
         {/* Cherry blossom petals */}
-        <CherryBlossomPetals count={50} />
+        <CherryBlossomPetals count={scaled(50)} />
 
         {/* Candy elements */}
-        <CandyCluster count={20} />
+        <CandyCluster count={scaled(20)} />
 
         {/* Cotton candy clouds */}
         {/* Left Side */}
@@ -78,7 +79,7 @@ function WelcomeSection({
       </Physics>
 
       {/* Sparkles for magical effect */}
-      <Sparkles count={100} scale={20} size={10} speed={0.3} color="#ffffff" />
+      <Sparkles count={scaled(100)} scale={20} size={10} speed={0.3} color="#ffffff" />
     </group>
   );
 }

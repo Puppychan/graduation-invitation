@@ -4,34 +4,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Apply the saved or OS theme before first paint (same rule as App.tsx) -->
+  <script>
+    try {
+      var saved = localStorage.getItem("preferred-theme");
+      var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    } catch (e) {}
+  </script>
 
-  <!-- SEO Meta Tags -->
-  <meta name="description" content="You're invited to Nhung's graduation celebration. Join us for a memorable event!" />
+  <!-- Title & SEO -->
+  <title>Nhung's Graduation Invitation</title>
+  <meta name="description" content="You're invited to Nhung's graduation celebration at RMIT University Saigon South Campus on April 14, 2025. Join us for a memorable event!" />
   <meta name="keywords" content="Nhung, Graduation, Invitation, Celebration, RMIT, Event" />
   <meta name="author" content="Tran Mai Nhung" />
-  <link rel="icon" type="image/png" href="/assets/koala.jpg" />
+  <link rel="canonical" href="https://nhung-graduation-invitation.netlify.app/" />
 
-  <!-- Open Graph Meta Tags for Social Sharing -->
+  <!-- Browser UI, color scheme and mobile -->
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#c7d2fe" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1e1b4b" media="(prefers-color-scheme: dark)" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Graduation" />
+
+  <!-- Icons and web app manifest -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+
+  <!-- Start connecting early to the CDNs the 3D scene loads from -->
+  <link rel="preconnect" href="https://raw.githack.com" crossorigin />
+  <link rel="preconnect" href="https://rawcdn.githack.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+
+  <!-- Open Graph (social sharing) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Nhung's Graduation Invitation" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Nhung's Graduation Invitation" />
   <meta property="og:description" content="Join us to celebrate Nhung's graduation from RMIT University!" />
+  <meta property="og:url" content="https://nhung-graduation-invitation.netlify.app/" />
   <meta property="og:image" content="https://i.ibb.co/TMhWGjcH/image.png" />
+  <meta property="og:image:type" content="image/png" />
   <meta property="og:image:alt" content="Nhung's Graduation Invitation" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:url" content="https://nhung-graduation-invitation.netlify.app/" />
-  <meta property="og:type" content="website" />
   <meta property="fb:app_id" content="640584735554453" />
 
-  <!-- Twitter Card Meta Tags -->
+  <!-- Twitter / X card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Nhung's Graduation Invitation" />
   <meta name="twitter:description" content="Celebrate the graduation with me!" />
   <meta name="twitter:image" content="https://i.ibb.co/qMkjqwdp/image.png" />
-
-  <title>Nhung Graduation Invitation</title>
+  <meta name="twitter:image:alt" content="Nhung's Graduation Invitation" />
 </head>
 
 <body>
+  <noscript>
+    <p style="font:20px/1.5 Georgia,serif;text-align:center;padding:2rem;color:#4a1d5c">
+      You're invited to Nhung's graduation: Session 1, April 14, 2025, after 11 AM,
+      RMIT University, SGS Campus. Please enable JavaScript to see the 3D invitation.
+    </p>
+  </noscript>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>

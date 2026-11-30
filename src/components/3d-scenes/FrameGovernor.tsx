@@ -1,8 +1,9 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
+import { quality } from "../../utils/quality";
 
-const ACTIVE_FPS = 60; // also caps 120 Hz displays, which would render 2x
-const IDLE_FPS = 30; // used after IDLE_AFTER_MS without any input
+const ACTIVE_FPS = quality.maxFps; // also caps 120 Hz displays (would be 2x)
+const IDLE_FPS = quality.idleFps; // used after IDLE_AFTER_MS without input
 const IDLE_AFTER_MS = 20_000;
 const MAX_STEP = 0.1; // seconds; a hitch never advances the scene further
 const INPUT_EVENTS = ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"];
