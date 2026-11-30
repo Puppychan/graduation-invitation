@@ -1,0 +1,5 @@
+# postprocessing >= 6.38 renders the scene noticeably brighter (washed-out sky,
+# paler text), and 6.37.2 only works with three <= 0.175. Keep both pinned
+# together so the look matches the original design.
+overrides:
+  postprocessing: 6.37.2
