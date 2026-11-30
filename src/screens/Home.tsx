@@ -24,6 +24,7 @@ export default function Home() {
   const [currentSection, setCurrentSection] = useState(0);
   const isPageActive = usePageActive();
   const [isMoving, setIsMoving] = useState(false);
+  const [instructionsOpen, setInstructionsOpen] = useState(true);
   const [isClickedNavButtons, setIsClickedNavButtons] = useState<-1 | 0 | 1>(0); // -1: Prev, 0: None, 1: Next
   const { theme } = useTheme();
 
@@ -66,7 +67,7 @@ export default function Home() {
           );
         }}
       >
-        <FrameGovernor active={isPageActive} />
+        <FrameGovernor active={isPageActive} throttle={instructionsOpen} />
         <Suspense fallback={null}>
           <Scene
             setCurrentSection={setCurrentSection}
@@ -122,7 +123,10 @@ export default function Home() {
         totalSections={sectionPositions.length}
         isMoving={isMoving}
       />
-      <TopBar />
+      <TopBar
+        instructionsOpen={instructionsOpen}
+        setInstructionsOpen={setInstructionsOpen}
+      />
     </div>
   );
 }

@@ -56,7 +56,7 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
       role="dialog"
       aria-modal="true"
       aria-labelledby="instructions-title"
-      className="fixed inset-0 z-50 flex-center px-3 md:px-4
+      className="modal-overlay fixed inset-0 z-50 flex-center px-3 md:px-4
       bg-indigo-950/30 dark:bg-slate-950/55 backdrop-blur-md motion-safe:animate-overlay-in"
     >
       <div className="relative w-full max-w-lg md:max-w-xl motion-safe:animate-jelly-in">
@@ -69,25 +69,25 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
             <span
               aria-hidden
               className="pointer-events-none absolute -top-7 -left-3 size-14 rounded-full
-              border-10 border-pink-400 shadow-lg shadow-pink-500/40 motion-safe:animate-float-soft"
+              border-10 border-pink-400 shadow-lg shadow-pink-500/40 will-change-transform motion-safe:animate-float-soft"
             />
             <span
               aria-hidden
               className="pointer-events-none absolute -bottom-6 -right-2 size-12 rounded-full
               border-9 border-violet-300 shadow-lg shadow-violet-500/40
-              motion-safe:animate-float-soft [animation-delay:-3s]"
+              will-change-transform motion-safe:animate-float-soft [animation-delay:-3s]"
             />
             <span
               aria-hidden
               className="pointer-events-none absolute top-1/3 -right-5 size-7 rounded-full
               bg-[radial-gradient(circle_at_30%_30%,#fff,#bff5de_60%,#8fe3c0)]
-              motion-safe:animate-float-soft [animation-delay:-1.5s]"
+              will-change-transform motion-safe:animate-float-soft [animation-delay:-1.5s]"
             />
             <span
               aria-hidden
               className="pointer-events-none absolute bottom-1/4 -left-5 size-6 rounded-full
               bg-[radial-gradient(circle_at_30%_30%,#fff,#ffe3a8_60%,#ffc27a)]
-              motion-safe:animate-float-soft [animation-delay:-4.5s]"
+              will-change-transform motion-safe:animate-float-soft [animation-delay:-4.5s]"
             />
           </div>
         )}

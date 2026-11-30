@@ -4,13 +4,18 @@ import { quality } from "../../utils/quality";
 
 const ACTIVE_FPS = quality.maxFps; // also caps 120 Hz displays (would be 2x)
 const IDLE_FPS = quality.idleFps; // used after IDLE_AFTER_MS without input
+const MODAL_FPS = quality.modalFps; // the scene is blurred behind the modal
 const IDLE_AFTER_MS = 20_000;
 const MAX_STEP = 0.1; // seconds; a hitch never advances the scene further
 const INPUT_EVENTS = ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"];
 
 // Drives the canvas (use with frameloop="never"): no frames while inactive,
 // capped fps otherwise. Scene time only moves while running, so no jump on resume.
-export default function FrameGovernor({ active }: { active: boolean }) {
+export default function FrameGovernor({ active, throttle = false }: { active: boolean; throttle?: boolean }) {
+  const throttleRef = useRef(throttle);
+  useEffect(() => {
+    throttleRef.current = throttle;
+  }, [throttle]);
   const advance = useThree((state) => state.advance);
   const sceneTime = useRef(0);
   const lastInput = useRef(performance.now());
@@ -31,7 +36,8 @@ export default function FrameGovernor({ active }: { active: boolean }) {
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const fps = now - lastInput.current > IDLE_AFTER_MS ? IDLE_FPS : ACTIVE_FPS;
+      const idle = now - lastInput.current > IDLE_AFTER_MS;
+      const fps = throttleRef.current ? MODAL_FPS : idle ? IDLE_FPS : ACTIVE_FPS;
       const elapsed = now - last;
       // 10% slack so 30/60 fps land on every 2nd/1st frame of a 60 Hz display
       if (elapsed < (1000 / fps) * 0.9) return;

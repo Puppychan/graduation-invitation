@@ -69,3 +69,29 @@ html[data-page-inactive] *::after {
   font-weight: 700;
   font-display: swap;
 }
+
+/* Weak devices: no backdrop blur (re-computed every frame over the canvas). */
+html[data-quality="low"] .modal-overlay {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgb(15 10 50 / 0.65);
+}
+html[data-quality="low"] .jelly-card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.92), rgb(255 214 236 / 0.88) 55%, rgb(222 204 255 / 0.88));
+}
+html.dark[data-quality="low"] .jelly-card {
+  background: linear-gradient(150deg, rgb(120 74 150 / 0.92), rgb(78 66 170 / 0.92) 55%, rgb(30 24 100 / 0.95));
+}
+
+/* Reduced motion: skip every CSS animation and transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

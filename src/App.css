@@ -94,11 +94,11 @@
 
 /* Gummy buttons: squash on press, springy overshoot on release. */
 @utility gummy {
-  transition-property: scale, background-color, opacity, box-shadow,
-    --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
-  transition-duration: 550ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+  transition-property: scale, background-color, opacity, --tw-gradient-from,
+    --tw-gradient-via, --tw-gradient-to;
+  transition-duration: 550ms, 150ms, 150ms, 150ms, 150ms, 150ms;
   transition-timing-function: cubic-bezier(0.34, 1.9, 0.5, 1), ease, ease, ease,
-    ease, ease, ease;
+    ease, ease;
 
   @media (hover: hover) {
     &:enabled:hover {
@@ -107,8 +107,8 @@
   }
   &:enabled:active {
     scale: 1.14 0.8;
-    transition-duration: 90ms, 150ms, 150ms, 150ms, 150ms, 150ms, 150ms;
-    transition-timing-function: ease-out, ease, ease, ease, ease, ease, ease;
+    transition-duration: 90ms, 150ms, 150ms, 150ms, 150ms, 150ms;
+    transition-timing-function: ease-out, ease, ease, ease, ease, ease;
   }
   @media (prefers-reduced-motion: reduce) {
     &:enabled:hover,
@@ -156,8 +156,8 @@
       rgb(214 190 255 / 0.55)
     );
     color: #4a1d5c;
-    -webkit-backdrop-filter: blur(18px) saturate(1.5);
-    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(8px) saturate(1.5);
+    backdrop-filter: blur(8px) saturate(1.5);
     box-shadow:
       0 24px 70px -12px rgb(255 105 180 / 0.5),
       inset 0 2px 0 rgb(255 255 255 / 0.85),
