@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Physics } from "@react-three/cannon";
 import GumText from "../components/3d-shapes/GumText";
 import CherryBlossomPetals from "../components/3d-shapes/CherryBlossomPetal";
@@ -8,7 +9,7 @@ import { WoodenBench } from "../components/3d-models/WoodenBench";
 import { Koala } from "../components/3d-models/Koala";
 
 // Welcome Section
-export default function SubtitleSection({
+function SubtitleSection({
   position,
 }: {
   position: [number, number, number];
@@ -50,3 +51,7 @@ export default function SubtitleSection({
     </group>
   );
 }
+
+// Sections only depend on their (stable) position, so skip re-renders when the
+// current slide changes.
+export default memo(SubtitleSection);

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Physics } from "@react-three/cannon";
 import { Sparkles } from "@react-three/drei";
 import SchoolCard from "../components/3d-shapes/SchoolCard";
@@ -12,7 +13,7 @@ interface SchoolSectionProps {
   position: [number, number, number];
 }
 
-export default function SchoolSection({ position }: SchoolSectionProps) {
+function SchoolSection({ position }: SchoolSectionProps) {
   return (
     <group position={position}>
       <spotLight
@@ -67,3 +68,7 @@ export default function SchoolSection({ position }: SchoolSectionProps) {
     </group>
   );
 }
+
+// Sections only depend on their (stable) position, so skip re-renders when the
+// current slide changes.
+export default memo(SchoolSection);

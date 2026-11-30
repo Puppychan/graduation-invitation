@@ -17,7 +17,7 @@ const Candy = ({
   color = "#ff88bb",
 }: CandyProps) => {
   const candyRef = useRef<Mesh>(null);
-  const [rotationAxis] = useState(
+  const [rotationAxis] = useState(() =>
     new Vector3(
       MathUtils.randFloat(-1, 1),
       MathUtils.randFloat(-1, 1),

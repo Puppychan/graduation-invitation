@@ -247,7 +247,12 @@ export default function Scene({
   sectionPositions,
   sectionOffsets,
 }: SceneProps) {
-  // console.log("Rendering Scene", sectionOffsets[0], sectionOffsets[0].z, sectionOffsets[0].z + sectionOffsets[0].z);
+  // Stable tuples so the memoised sections never see "new" props
+  const positions = useMemo(
+    () =>
+      sectionPositions.map((p) => p.toArray() as [number, number, number]),
+    [sectionPositions]
+  );
   return (
     <>
       <CustomCameraControls
@@ -261,21 +266,21 @@ export default function Scene({
 
       {/* Welcome Section (visible from far) */}
       <WelcomeSection
-        position={sectionPositions[0].toArray() as [number, number, number]}
+        position={positions[0]}
       />
 
       {/* Subtitle Section (visible when zooming in) */}
       <SubtitleSection
-        position={sectionPositions[1].toArray() as [number, number, number]}
+        position={positions[1]}
       />
 
       {/* Graduation Invitation (visible when zooming in more) */}
       <SchoolSection
-        position={sectionPositions[2].toArray() as [number, number, number]}
+        position={positions[2]}
       />
 
       <InvitationSection
-        position={sectionPositions[3].toArray() as [number, number, number]}
+        position={positions[3]}
       />
     </>
   );

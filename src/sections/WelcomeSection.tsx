@@ -4,12 +4,12 @@ import CherryBlossomPetals from "../components/3d-shapes/CherryBlossomPetal";
 import CandyCluster from "../components/3d-shapes/Candy";
 import CottonCandy from "../components/3d-shapes/CottonCandy";
 import { Sparkles } from "@react-three/drei";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { bubbleColors } from "../utils/color";
 import JellyCandy from "../components/3d-shapes/JellyCandy";
 
 // Welcome Section
-export default function WelcomeSection({
+function WelcomeSection({
   position,
 }: {
   position: [number, number, number];
@@ -82,3 +82,7 @@ export default function WelcomeSection({
     </group>
   );
 }
+
+// Sections only depend on their (stable) position, so skip re-renders when the
+// current slide changes.
+export default memo(WelcomeSection);

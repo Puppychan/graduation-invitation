@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Sparkles,
 } from "@react-three/drei";
@@ -12,7 +13,7 @@ import { Koala } from "../components/3d-models/Koala";
 import { GraduationCap } from "../components/3d-models/GraduationCap";
 
 // Main invitation component
-export default function InvitationSection({
+function InvitationSection({
   position = [0, 0, 0],
 }: {
   position?: [number, number, number];
@@ -43,3 +44,7 @@ export default function InvitationSection({
     </group>
   );
 }
+
+// Sections only depend on their (stable) position, so skip re-renders when the
+// current slide changes.
+export default memo(InvitationSection);

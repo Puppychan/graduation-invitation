@@ -6,7 +6,7 @@ import {
 } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import Scene from "../components/3d-scenes/ScrollManager";
 import { BottomBar } from "../components/BottomBar";
 import { Vector3 } from "three";
@@ -48,25 +48,6 @@ export default function Home() {
     setIsClickedNavButtons(1);
   }, []);
 
-  // Track which sections have been viewed
-  const [sectionsProgress, setSectionsProgress] = useState([
-    { name: "Welcome", visited: true },
-    { name: "Subtitle", visited: false },
-    { name: "Invitation", visited: false },
-    { name: "Secret Section", visited: false },
-  ]);
-
-  // Update progress when section changes
-  useEffect(() => {
-    if (currentSection >= 0 && currentSection < sectionsProgress.length) {
-      setSectionsProgress((prev) =>
-        prev.map((section, idx) =>
-          idx === currentSection ? { ...section, visited: true } : section
-        )
-      );
-    }
-  }, [currentSection, sectionsProgress.length]);
-
   return (
     <div className={twMerge(`w-screen relative`, theme.background, "h-[80vh] lg:h-screen")}>
       {/* <div className="w-screen h-screen bg-gradient-to-br from-slate-950 via-indigo-900 to-blue-950"> */}
@@ -83,7 +64,9 @@ export default function Home() {
           <Preload all />
         </Suspense>
         <Suspense fallback={null}>
-          {theme.name === "dark" && (
+          {/* Stay mounted and just hide in light mode: unmounting would throw
+              the star field away and generate a new random one on toggle. */}
+          <group visible={theme.name === "dark"}>
             <Stars
               radius={300} // Radius of the inner sphere (default=100)
               depth={60} // Depth of area where stars should fit (default=50)
@@ -93,7 +76,7 @@ export default function Home() {
               fade // Faded dots
               speed={1} // Rotation speed
             />
-          )}
+          </group>
           <Environment preset="sunset" />
         </Suspense>
         <PerspectiveCamera
@@ -120,7 +103,7 @@ export default function Home() {
         onPrev={onClickPrevSection}
         onNext={onClickNextSection}
         currentSection={currentSection}
-        totalSections={sectionsProgress.length}
+        totalSections={sectionPositions.length}
       />
       <TopBar />
     </div>
