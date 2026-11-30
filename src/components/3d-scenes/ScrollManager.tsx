@@ -1,5 +1,6 @@
 import { CameraControls } from "@react-three/drei";
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import type { ComponentRef } from "react";
 import * as THREE from "three";
 import WelcomeSection from "../../sections/WelcomeSection";
 import SubtitleSection from "../../sections/SubtitleSection";
@@ -16,6 +17,36 @@ interface SceneProps {
   sectionOffsets: THREE.Vector3[];
 }
 
+// The user may rotate freely (360° around the slide) but can only zoom a
+// little in / out around each slide's own viewing distance.
+const ZOOM_RANGE = 11; // world units closer / further
+const MIN_POLAR = THREE.MathUtils.degToRad(10); // keep clear of the poles so
+const MAX_POLAR = THREE.MathUtils.degToRad(170); // the camera never flips
+
+// Smooth, gentle zoom: small wheel steps that ease in and out.
+const DOLLY_SPEED = 0.35;
+const SMOOTH_TIME = 0.35;
+const DRAG_SMOOTH_TIME = 0.2;
+
+type Controls = NonNullable<ComponentRef<typeof CameraControls>>;
+
+/** Limit zoom to a small window around `distance`; `null` removes the limits. */
+function applyLimits(controls: Controls, distance: number | null) {
+  // Rotation: unlimited horizontally, kept off the poles vertically
+  controls.minAzimuthAngle = -Infinity;
+  controls.maxAzimuthAngle = Infinity;
+  controls.minPolarAngle = distance === null ? 0 : MIN_POLAR;
+  controls.maxPolarAngle = distance === null ? Math.PI : MAX_POLAR;
+
+  if (distance === null) {
+    controls.minDistance = 0;
+    controls.maxDistance = Infinity;
+  } else {
+    controls.minDistance = Math.max(1, distance - ZOOM_RANGE);
+    controls.maxDistance = distance + ZOOM_RANGE;
+  }
+}
+
 export function CustomCameraControls({
   setCurrentSection,
   currentSection,
@@ -24,7 +55,7 @@ export function CustomCameraControls({
   sectionPositions,
   sectionOffsets,
 }: SceneProps) {
-  const controlsRef = useRef<CameraControls | null>(null);
+  const controlsRef = useRef<Controls | null>(null);
   const zPosition = useRef(sectionOffsets[0].z);
   const isTransitioning = useRef(false);
   const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
@@ -41,33 +72,58 @@ export function CustomCameraControls({
 
       const targetPosition = sectionPositions[sectionIndex];
 
-      // Clear any existing transition timeout
+      // Clear any pending safety timer
       if (transitionTimeoutRef.current) {
         clearTimeout(transitionTimeoutRef.current);
         transitionTimeoutRef.current = null;
       }
 
+      const controls = controlsRef.current;
       const offset = sectionOffsets[sectionIndex];
       const cameraPos = targetPosition.clone().add(offset);
 
-      controlsRef.current.setLookAt(
-        cameraPos.x,
-        cameraPos.y,
-        cameraPos.z,
-        targetPosition.x,
-        targetPosition.y,
-        targetPosition.z,
-        true // animate
-      );
+      // No user input and no limits while the camera flies to the next slide
+      controls.enabled = false;
+      applyLimits(controls, null);
+      // Fly the short way round even after the user spun the scene several times
+      controls.normalizeRotations();
 
-      // Set a timeout to complete the transition after animation finishes
-      transitionTimeoutRef.current = setTimeout(() => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (transitionTimeoutRef.current) {
+          clearTimeout(transitionTimeoutRef.current);
+          transitionTimeoutRef.current = null;
+        }
+        if (controlsRef.current === controls) {
+          controls.normalizeRotations();
+          // Re-lock zoom to a small window around this slide
+          applyLimits(controls, offset.length());
+          controls.enabled = true;
+        }
         setCurrentSection(sectionIndex);
         zPosition.current = cameraPos.z;
         isTransitioning.current = false;
         setIsClickedNavButton(0); // Reset button click state
         console.log("Animation complete, now at section:", sectionIndex);
-      }, 1000); // Animation duration - increased for smoother transitions
+      };
+
+      // Resolves exactly when the camera has arrived
+      controls
+        .setLookAt(
+          cameraPos.x,
+          cameraPos.y,
+          cameraPos.z,
+          targetPosition.x,
+          targetPosition.y,
+          targetPosition.z,
+          true // animate
+        )
+        .then(finish, finish);
+
+      // Safety net so navigation can never get stuck
+      transitionTimeoutRef.current = setTimeout(finish, 3000);
     },
     [sectionOffsets, sectionPositions, setCurrentSection, setIsClickedNavButton]
   );
@@ -131,10 +187,14 @@ export function CustomCameraControls({
     debouncedNavigateToSection,
   ]);
 
-  // Only allow rotate + zoom. Disable panning (free drag) for every input.
-  useEffect(() => {
-    const controls = controlsRef.current;
+  // drei re-creates the controls when the real camera replaces the default
+  // one, so configure every instance as it appears (a mount-only effect would
+  // miss the instance that is actually used).
+  // Allowed: 360° rotate + limited zoom. Free drag / pan is disabled.
+  const setControls = useCallback((controls: Controls | null) => {
+    controlsRef.current = controls;
     if (!controls) return;
+
     // ACTION constants live on the underlying camera-controls class
     const ACTION = (controls.constructor as unknown as {
       ACTION: Record<string, number>;
@@ -149,26 +209,32 @@ export function CustomCameraControls({
     controls.mouseButtons.wheel = as<MB["wheel"]>(ACTION.DOLLY);
 
     controls.touches.one = as<TC["one"]>(ACTION.TOUCH_ROTATE);
-    controls.touches.two = as<TC["two"]>(ACTION.TOUCH_DOLLY_ROTATE); // pinch = zoom, no pan
+    controls.touches.two = as<TC["two"]>(ACTION.TOUCH_DOLLY); // pinch = zoom only
     controls.touches.three = as<TC["three"]>(ACTION.NONE);
-  }, []);
+
+    controls.dollyToCursor = false;
+
+    // Keep the initial picture exactly as designed (same camera position and
+    // view direction) but orbit around the first slide instead of the world
+    // origin, which is ~130 units away and made small drags swing the scene.
+    const cam = controls.getPosition(new THREE.Vector3());
+    const dir = controls.getTarget(new THREE.Vector3()).sub(cam).normalize();
+    const pivot = cam
+      .clone()
+      .add(dir.multiplyScalar(cam.distanceTo(sectionPositions[0])));
+    controls.setLookAt(cam.x, cam.y, cam.z, pivot.x, pivot.y, pivot.z, false);
+
+    // Smooth zoom/rotation, then limit zoom to a small window around that view
+    controls.dollySpeed = DOLLY_SPEED;
+    controls.smoothTime = SMOOTH_TIME;
+    controls.draggingSmoothTime = DRAG_SMOOTH_TIME;
+    applyLimits(controls, controls.distance);
+  }, [sectionPositions]);
 
   return (
     <CameraControls
-      ref={controlsRef}
+      ref={setControls}
       makeDefault
-      // onChange={onMove}
-      enabled={!isTransitioning.current}
-      // Allowed zoom range (section camera distances are ~25-45)
-      maxDistance={60}
-      minDistance={15}
-      maxPolarAngle={Math.PI / 1.5}
-      minPolarAngle={Math.PI / 8}
-      // Add rotation constraints for each section
-      maxAzimuthAngle={Math.PI / 2} // Limit horizontal rotation
-      minAzimuthAngle={-Math.PI / 2}
-      // dampingFactor={0.1} // Smoother camera movement
-      // draggingDampingFactor={0.1}
     />
   );
 }
