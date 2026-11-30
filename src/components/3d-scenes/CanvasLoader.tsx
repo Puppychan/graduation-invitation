@@ -1,8 +1,7 @@
 import { useProgress } from "@react-three/drei";
 
-// Plain DOM overlay rendered *outside* <Canvas>. drei's <Html> mounts its own
-// React root, which crashed (removeChild / "unmount a root while rendering")
-// when unmounted from a Suspense fallback.
+// Plain DOM overlay outside <Canvas>: drei's <Html> crashed when its own
+// React root was unmounted from a Suspense fallback.
 export default function CanvasLoader() {
   const { progress, active } = useProgress();
 

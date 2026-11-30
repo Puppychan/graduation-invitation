@@ -187,10 +187,8 @@ export function CustomCameraControls({
     debouncedNavigateToSection,
   ]);
 
-  // drei re-creates the controls when the real camera replaces the default
-  // one, so configure every instance as it appears (a mount-only effect would
-  // miss the instance that is actually used).
-  // Allowed: 360° rotate + limited zoom. Free drag / pan is disabled.
+  // drei re-creates the controls when the real camera replaces the default,
+  // so configure each instance. Allowed: 360° rotate + limited zoom, no pan.
   const setControls = useCallback((controls: Controls | null) => {
     controlsRef.current = controls;
     if (!controls) return;
@@ -214,9 +212,8 @@ export function CustomCameraControls({
 
     controls.dollyToCursor = false;
 
-    // Keep the initial picture exactly as designed (same camera position and
-    // view direction) but orbit around the first slide instead of the world
-    // origin, which is ~130 units away and made small drags swing the scene.
+    // Same initial picture, but orbit the first slide instead of the distant
+    // world origin (which made small drags swing the scene).
     const cam = controls.getPosition(new THREE.Vector3());
     const dir = controls.getTarget(new THREE.Vector3()).sub(cam).normalize();
     const pivot = cam

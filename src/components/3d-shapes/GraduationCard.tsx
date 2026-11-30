@@ -1,8 +1,9 @@
 import { Text, Float, RoundedBox, Image, useTexture } from "@react-three/drei";
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { ClampToEdgeWrapping } from "three";
+import { samePropsByValue } from "../../utils/memo-props";
 
-function GraduationText({
+const GraduationText = memo(function GraduationText({
   position,
   text,
   fontSize = 0.2,
@@ -31,12 +32,12 @@ function GraduationText({
       />
     </Text>
   );
-}
+}, samePropsByValue);
 
 interface GraduationCardProps {
   position: [number, number, number];
 }
-export default function GraduationCard({ position }: GraduationCardProps) {
+function GraduationCard({ position }: GraduationCardProps) {
   const texture = useTexture("/textures/tranquil.jpg");
   useEffect(() => {
     texture.wrapS = ClampToEdgeWrapping;
@@ -133,3 +134,4 @@ export default function GraduationCard({ position }: GraduationCardProps) {
   );
 }
 
+export default memo(GraduationCard, samePropsByValue);

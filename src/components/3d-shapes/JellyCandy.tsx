@@ -1,4 +1,6 @@
 import { Float, MeshWobbleMaterial } from "@react-three/drei";
+import { memo } from "react";
+import { samePropsByValue } from "../../utils/memo-props";
 
 interface JellyCandyProps {
   position: [number, number, number];
@@ -9,7 +11,7 @@ interface JellyCandyProps {
   wobbleIntensity?: number;
 }
 
-export default function JellyCandy({
+function JellyCandy({
   position,
   color,
   size,
@@ -35,3 +37,5 @@ export default function JellyCandy({
     </Float>
   );
 }
+
+export default memo(JellyCandy, samePropsByValue);

@@ -17,9 +17,8 @@ function CottonCandy({
   color = "#ffaadd",
   scale = 1,
 }: CottonCandyProps) {
-  // drei's <Cloud> defaults `seed` to Math.random() on *every render* and
-  // re-shuffles its puffs whenever the seed changes. Pick one seed per cloud
-  // and keep it, so re-renders never re-generate the cloud shape.
+  // drei's <Cloud> picks a new random seed every render and reshuffles.
+  // Keep one seed per cloud so re-renders never change its shape.
   const [seed] = useState(() => Math.random());
 
   return (

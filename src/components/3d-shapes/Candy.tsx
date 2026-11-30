@@ -1,8 +1,9 @@
 import { Float } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { MathUtils, Mesh, Vector3 } from "three";
 import { candyColors } from "../../utils/color";
+import { samePropsByValue } from "../../utils/memo-props";
 
 interface CandyProps {
   position?: [number, number, number];
@@ -11,7 +12,7 @@ interface CandyProps {
 }
 
 // Candy component
-const Candy = ({
+const Candy = memo(({
   position = [0, 0, 0],
   scale = 1,
   color = "#ff88bb",
@@ -44,7 +45,7 @@ const Candy = ({
       </mesh>
     </Float>
   );
-};
+}, samePropsByValue);
 
 // Generate multiple candies
 const CandyCluster = ({ count = 15 }) => {

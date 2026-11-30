@@ -1,3 +1,5 @@
+import { memo } from "react";
+import { samePropsByValue } from "../../utils/memo-props";
 import { Center, Text3D } from "@react-three/drei";
 
 interface RMIT3DTextProps {
@@ -9,7 +11,7 @@ interface RMIT3DTextProps {
   emissiveIntensity?: number;
 }
 
-export function RMIT3DText({
+function RMIT3DText({
   position,
   text,
   fontSize = 0.5,
@@ -40,3 +42,6 @@ export function RMIT3DText({
     </Center>
   );
 }
+
+const Memoized = memo(RMIT3DText, samePropsByValue);
+export { Memoized as RMIT3DText };

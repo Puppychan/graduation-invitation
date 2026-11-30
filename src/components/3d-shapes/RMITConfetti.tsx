@@ -1,17 +1,22 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 import { DoubleSide, Euler, Group, Vector3 } from "three";
 import { GraduationCap } from "../3d-models/GraduationCap";
+import { samePropsByValue } from "../../utils/memo-props";
+
+// Module-level: a default array literal changes identity each render, which
+// would regenerate every random particle (colors is a useMemo dependency).
+const DEFAULT_COLORS = ["#d39afc", "#ffc1e3", "#ffffff", "#2e2e87"];
 
 interface RMITConfettiProps {
   count?: number;
   colors?: string[];
 }
 
-export function RMITConfetti({
+function RMITConfetti({
   count = 100,
-  colors = ["#d39afc", "#ffc1e3", "#ffffff", "#2e2e87"],
+  colors = DEFAULT_COLORS,
 }: RMITConfettiProps) {
   const groupRef = useRef<Group>(null);
 
@@ -109,3 +114,6 @@ export function RMITConfetti({
 
   return <group ref={groupRef}>{renderedParticles}</group>;
 }
+
+const Memoized = memo(RMITConfetti, samePropsByValue);
+export { Memoized as RMITConfetti };

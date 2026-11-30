@@ -1,3 +1,5 @@
+import { memo } from "react";
+import { samePropsByValue } from "../../utils/memo-props";
 import { Float, RoundedBox, useTexture } from "@react-three/drei";
 import { DoubleSide } from "three";
 
@@ -5,7 +7,7 @@ import { DoubleSide } from "three";
 interface SchoolCardProps {
   position: [number, number, number];
 }
-export default function SchoolCard({ position }: SchoolCardProps) {
+function SchoolCard({ position }: SchoolCardProps) {
   const texture = useTexture("/assets/rmit-logo.svg");
   return (
     <group position={position}>
@@ -45,4 +47,4 @@ export default function SchoolCard({ position }: SchoolCardProps) {
   );
 }
 
-
+export default memo(SchoolCard, samePropsByValue);

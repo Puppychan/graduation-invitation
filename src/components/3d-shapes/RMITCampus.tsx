@@ -1,3 +1,5 @@
+import { memo } from "react";
+import { samePropsByValue } from "../../utils/memo-props";
 import { Float, useTexture } from "@react-three/drei";
 
 interface RMITCampusProps {
@@ -5,7 +7,7 @@ interface RMITCampusProps {
   scale?: number;
 }
 
-export default function RMITCampus({ position, scale = 1 }: RMITCampusProps) {
+function RMITCampus({ position, scale = 1 }: RMITCampusProps) {
   const texture = useTexture("/assets/rmit-campus.png");
 
   return (
@@ -28,3 +30,4 @@ export default function RMITCampus({ position, scale = 1 }: RMITCampusProps) {
   );
 }
 
+export default memo(RMITCampus, samePropsByValue);

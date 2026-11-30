@@ -1,8 +1,9 @@
 import { Center, Float, Text3D, useTexture } from "@react-three/drei";
-import { Suspense, useMemo, useRef } from "react";
+import { memo, Suspense, useMemo, useRef } from "react";
 import { Mesh } from "three";
 import { useMediaQuery } from "react-responsive";
 import { SCREEN_SIZES } from "../../utils/screen-size-constants";
+import { samePropsByValue } from "../../utils/memo-props";
 
 interface GumTextProps {
   position: [number, number, number];
@@ -12,7 +13,7 @@ interface GumTextProps {
   color?: string;
 }
 
-export default function GumText({
+function GumText({
   position,
   text,
   rotation = [0, 0, 0],
@@ -74,3 +75,5 @@ export default function GumText({
     </Center>
   );
 }
+
+export default memo(GumText, samePropsByValue);
