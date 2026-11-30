@@ -26,3 +26,10 @@ body {
     background-color: #ffffff;
   }
 }
+
+/* Freeze CSS animations while the tab is hidden or the window unfocused. */
+html[data-page-inactive] *,
+html[data-page-inactive] *::before,
+html[data-page-inactive] *::after {
+  animation-play-state: paused !important;
+}

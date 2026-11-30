@@ -15,10 +15,13 @@ import { twMerge } from "tailwind-merge";
 import CanvasLoader from "../components/3d-scenes/CanvasLoader";
 import "../utils/preload-assets";
 import TopBar from "../components/TopBar";
+import FrameGovernor from "../components/3d-scenes/FrameGovernor";
+import { usePageActive } from "../utils/page-activity";
 
 
 export default function Home() {
   const [currentSection, setCurrentSection] = useState(0);
+  const isPageActive = usePageActive();
   const [isMoving, setIsMoving] = useState(false);
   const [isClickedNavButtons, setIsClickedNavButtons] = useState<-1 | 0 | 1>(0); // -1: Prev, 0: None, 1: Next
   const { theme } = useTheme();
@@ -52,7 +55,8 @@ export default function Home() {
   return (
     <div className={twMerge(`w-screen relative`, theme.background, "h-[80vh] lg:h-screen")}>
       {/* <div className="w-screen h-screen bg-gradient-to-br from-slate-950 via-indigo-900 to-blue-950"> */}
-      <Canvas dpr={[1, 2]}>
+      <Canvas dpr={[1, 2]} frameloop="never">
+        <FrameGovernor active={isPageActive} />
         <Suspense fallback={null}>
           <Scene
             setCurrentSection={setCurrentSection}

@@ -35,7 +35,7 @@ function NavigateButtons({
       >
         <ImArrowLeft2 />
       </button>
-      <div className="hidden sm:block display-text-color drop-shadow-2xl font-semibold text-base lg:text-lg font-serif">
+      <div className="select-none pointer-events-none hidden sm:block display-text-color drop-shadow-2xl font-semibold text-base lg:text-lg font-serif">
         {currentSection + 1} / {totalSections}
       </div>
       <button

@@ -72,7 +72,7 @@
   }
 
   .nav-button {
-    @apply px-4 py-2;
+    @apply px-4 py-2 select-none;
     @apply bg-[#a688aa] hover:bg-[#937294] dark:bg-[#ffb6c1] dark:hover:bg-[#f794ac];
     @apply text-fuchsia-100 dark:text-slate-700;
     @apply text-lg md:text-xl lg:text-2xl p-2;
