@@ -63,13 +63,13 @@ export const generateGraduationMessage = () => {
     case "toho":
       return {
         name: `Dear ${name}`,
-        message: `The TOHO club wouldn't have been the same without you. Thanks for all the good times and support throughout our RMIT days. Really value the experiences we shared and how they've added to my university journey. Appreciate having you as part of this chapter!`,
+        message: `The TOHO club wouldn't have been the same without you. Thanks for all the good times and support throughout our RMIT days. Really value the experiences we shared and how they've added to my university journey.\nAppreciate having you as part of this chapter!`,
       };
 
     case "capstone":
       return {
         name: `Hey ${name}`,
-        message: `Really enjoyed working with you on our Capstone project! Your ideas and dedication made a big difference to our success. Thanks for being such a great teammate - made the whole experience much more enjoyable. Appreciate all your contributions!`,
+        message: `Really enjoyed working with you on our Capstone project! Your ideas and dedication made a big difference to our success. Thanks for being such a great teammate - made the whole experience much more enjoyable.\nAppreciate all your contributions!`,
       };
 
     case "best":
@@ -81,7 +81,7 @@ export const generateGraduationMessage = () => {
     default:
       return {
         name: `Hey ${name}`,
-        message: `Thanks for making uni more fun! Appreciate all the laughs and good times at RMIT. Catch up soon?`,
+        message: `Thanks for making uni more fun! Appreciate all the laughs and good times at RMIT.\nCatch up soon?`,
       };
   }
 };

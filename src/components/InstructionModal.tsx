@@ -53,12 +53,12 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
         <span
           aria-hidden
           className="pointer-events-none absolute -top-7 -left-3 size-14 rounded-full
-          border-[10px] border-pink-400 shadow-lg shadow-pink-500/40 motion-safe:animate-float-soft"
+          border-10 border-pink-400 shadow-lg shadow-pink-500/40 motion-safe:animate-float-soft"
         />
         <span
           aria-hidden
           className="pointer-events-none absolute -bottom-6 -right-2 size-12 rounded-full
-          border-[9px] border-violet-300 shadow-lg shadow-violet-500/40
+          border-9 border-violet-300 shadow-lg shadow-violet-500/40
           motion-safe:animate-float-soft [animation-delay:-3s]"
         />
         <span
@@ -80,7 +80,8 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
             onClick={onClose}
             className="gummy absolute top-4 right-4 flex size-10 items-center justify-center
             rounded-full bg-white/60 dark:bg-white/15 text-fuchsia-700 dark:text-pink-100
-            hover:bg-white/90 dark:hover:bg-white/25 shadow-sm"
+            hover:bg-white/90 dark:hover:bg-white/25 shadow-sm
+            focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-pink-300/70"
             aria-label="Close"
           >
             <MdClose className="text-2xl" />
@@ -120,12 +121,13 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
             onClick={onClose}
             autoFocus
             className="gummy mt-8 w-full cursor-pointer rounded-full px-6 py-3 lg:py-3.5
-            font-dreamy font-bold text-2xl text-white
+            font-dreamy font-bold text-2xl text-white [text-shadow:0_1px_8px_rgb(170_50_120/0.6)]
+            focus-visible:outline-hidden focus-visible:ring-0
             bg-linear-to-r from-orange-300 via-pink-400 to-fuchsia-500
             hover:from-amber-200 hover:via-pink-300 hover:to-violet-400
             shadow-lg shadow-pink-500/40 hover:shadow-xl hover:shadow-pink-400/60"
           >
-            Let&apos;s explore ✨
+            Let&apos;s Explore
           </button>
         </div>
       </div>
