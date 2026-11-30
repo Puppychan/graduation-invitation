@@ -1,10 +1,13 @@
-// Helper function to format names (capitalize first letter of each word)
+// Capitalize a name word: "nguyễn" -> "Nguyễn", "o'brien" -> "O'Brien"
+const capitalizeWord = (word: string) =>
+  word
+    .replace(/^\p{L}/u, (c) => c.toUpperCase())
+    .replace(/^(\p{L}['’])(\p{L})/u, (_, head: string, c: string) => head + c.toUpperCase());
+
+// Capitalizes every word of a name; hyphens and spaces both separate words
 export const formatName = (name: string) => {
-  if (!name) return "friend";
-  return name
-    .split(/[-\s]+/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  const words = name.split(/[-\s]+/).filter(Boolean);
+  return words.length ? words.map(capitalizeWord).join(" ") : "friend";
 };
 
 // Greeting types and the URL prefix that selects each one.

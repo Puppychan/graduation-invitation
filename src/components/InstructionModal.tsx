@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MdClose } from "react-icons/md";
 import { TbArrowsLeftRight, TbRotate360, TbZoomInArea } from "react-icons/tb";
 
@@ -38,6 +38,17 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
     return () => document.removeEventListener("keydown", handleEsc);
   }, [onClose]);
 
+  // Decorations are lowest priority: mounted only after the card has settled
+  const [showDecor, setShowDecor] = useState(false);
+  useEffect(() => {
+    if (!isOpen) {
+      setShowDecor(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowDecor(true), 750);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
@@ -46,35 +57,42 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
       aria-modal="true"
       aria-labelledby="instructions-title"
       className="fixed inset-0 z-50 flex-center px-3 md:px-4
-      bg-indigo-950/30 dark:bg-slate-950/55 backdrop-blur-md"
+      bg-indigo-950/30 dark:bg-slate-950/55 backdrop-blur-md motion-safe:animate-overlay-in"
     >
       <div className="relative w-full max-w-lg md:max-w-xl motion-safe:animate-jelly-in">
-        {/* Floating candy: rings and bubbles like the 3D scene */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-7 -left-3 size-14 rounded-full
-          border-10 border-pink-400 shadow-lg shadow-pink-500/40 motion-safe:animate-float-soft"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -bottom-6 -right-2 size-12 rounded-full
-          border-9 border-violet-300 shadow-lg shadow-violet-500/40
-          motion-safe:animate-float-soft [animation-delay:-3s]"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-1/3 -right-5 size-7 rounded-full
-          bg-[radial-gradient(circle_at_30%_30%,#fff,#bff5de_60%,#8fe3c0)]
-          motion-safe:animate-float-soft [animation-delay:-1.5s]"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute bottom-1/4 -left-5 size-6 rounded-full
-          bg-[radial-gradient(circle_at_30%_30%,#fff,#ffe3a8_60%,#ffc27a)]
-          motion-safe:animate-float-soft [animation-delay:-4.5s]"
-        />
+        {/* Floating candy like the 3D scene: behind the glass, shown last */}
+        {showDecor && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-0 motion-safe:animate-deco-in"
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -top-7 -left-3 size-14 rounded-full
+              border-10 border-pink-400 shadow-lg shadow-pink-500/40 motion-safe:animate-float-soft"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -bottom-6 -right-2 size-12 rounded-full
+              border-9 border-violet-300 shadow-lg shadow-violet-500/40
+              motion-safe:animate-float-soft [animation-delay:-3s]"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-1/3 -right-5 size-7 rounded-full
+              bg-[radial-gradient(circle_at_30%_30%,#fff,#bff5de_60%,#8fe3c0)]
+              motion-safe:animate-float-soft [animation-delay:-1.5s]"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-1/4 -left-5 size-6 rounded-full
+              bg-[radial-gradient(circle_at_30%_30%,#fff,#ffe3a8_60%,#ffc27a)]
+              motion-safe:animate-float-soft [animation-delay:-4.5s]"
+            />
+          </div>
+        )}
 
-        <div className="jelly-card px-5 py-9 md:px-9 md:py-10 max-h-[90vh] overflow-y-auto">
+        <div className="jelly-card relative z-10 px-5 py-9 md:px-9 md:py-10 max-h-[90vh] overflow-y-auto">
           {/* Close Button */}
           <button
             onClick={onClose}

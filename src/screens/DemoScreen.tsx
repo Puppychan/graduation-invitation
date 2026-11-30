@@ -90,8 +90,9 @@ export default function DemoScreen() {
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Mai Nhung"
               autoComplete="off"
+              autoCapitalize="words"
               autoFocus
-              className={field}
+              className={twMerge(field, "capitalize")}
             />
 
             <div role="radiogroup" aria-label="Who is it for" className="mt-6 md:mt-5">
