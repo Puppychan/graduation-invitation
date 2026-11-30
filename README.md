@@ -13,9 +13,52 @@ A beautiful, interactive 3D web-based graduation invitation built with React Thr
 - 📸 Photo gallery & ambient effects
 - 💡 Real-time lighting, camera motion, and postprocessing (Bloom)
 - 📱 Responsive HTML overlays styled with TailwindCSS
-- 🎨 Customizable thank you message (based on url path: `lec_<name>` - lecturer, `toho_<name>` - Tourism Hospitality club, `capstone_<name>` - Capstone team, `best_<name>` - My best friends)
+- 🎨 Customizable thank you message based on the url path, see [Personalized links](#-personalized-links)
 - [🌐 Live Link](https://nhung-graduation-invitation.netlify.app/)
 - [🎞️ Demo Video](https://youtu.be/tBg4vugtb3o)
+
+## 🔗 Personalized links
+
+The intro screen greets each visitor by name. The greeting and message are chosen from the **last segment of the URL path**, so one deployment can address different people:
+
+| Path | Greeting | Message written for |
+| --- | --- | --- |
+| `/` | Hey friend | anyone |
+| `/<name>` | Hey `<Name>` | friends |
+| `/lec_<name>` | Dear `<Name>` | lecturers |
+| `/toho_<name>` | Dear `<Name>` | Tourism & Hospitality (TOHO) club |
+| `/capstone_<name>` | Hey `<Name>` | Capstone teammates |
+| `/best_<name>` | Dear `<Name>` | best friends |
+
+Examples (as shown on the intro screen):
+
+| URL | Greeting |
+| --- | --- |
+| `/mai-nhung` | Hey Mai Nhung |
+| `/lec_mr.nguyen` | Dear Mr. Nguyen |
+| `/lec_ms.tran` | Dear Ms. Tran |
+| `/lec_dr-smith` | Dear Dr Smith |
+| `/toho_linh-pham` | Dear Linh Pham |
+| `/capstone_team-alpha` | Hey Team Alpha |
+| `/best_my-friend` | Dear My Friend |
+
+Rules to know:
+
+- Use **hyphens for spaces**. Each word gets a capital first letter (`mai-nhung` becomes `Mai Nhung`); the other letters keep their case.
+- **Lecturer titles:** start the name with `mr.` or `ms.` and follow it with one word (`lec_mr.nguyen`). Other titles work as plain words (`lec_dr-smith`).
+- Prefixes (`lec_`, `toho_`, `capstone_`, `best_`) are **lowercase and case-sensitive**. `/Toho_an` is treated as a plain name.
+- **No trailing slash.** `/toho_linh-pham/` falls back to "Hey friend".
+- Don't use spaces or encoded characters. `%20` is not decoded, so use hyphens instead.
+- Only the last path segment is read, so `/invite/best_an` also works.
+- A missing name after a prefix (`/toho_`) becomes "friend".
+
+### Changing the messages
+
+The names and messages live in `generateGraduationMessage()` in [`src/utils/path-handle.ts`](src/utils/path-handle.ts). A `\n` inside a message becomes a line break on screen. To add a new group, add a prefix check in `getNameFromPath()` and a matching `case` in `generateGraduationMessage()`.
+
+### Hosting
+
+The app is a single-page app, so every path must serve `index.html`. On Netlify this is handled by [`public/_redirects`](public/_redirects) (`/* /index.html 200`), and the Vite dev server does it automatically. Other hosts need an equivalent rewrite rule.
 
 ## 🚀 Technologies Used
 
@@ -33,7 +76,6 @@ A beautiful, interactive 3D web-based graduation invitation built with React Thr
 ### Supporting Libraries
 
 - maath – For smooth animation transitions
-- lodash - For utility functions
 - react-responsive - For responsive design
 - react-icons - For icons
 - tailwind-merge - For merging Tailwind classes
