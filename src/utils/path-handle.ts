@@ -56,32 +56,37 @@ export const generateGraduationMessage = () => {
   switch (type) {
     case "lecturer":
       return {
+        type,
         name: `Dear ${name}`,
-        message: `Thank you for your guidance and inspiration throughout my academic journey at RMIT. Your passion for teaching and dedication to students has made a tremendous impact on my education. As I celebrate my graduation, I'm grateful for the knowledge and wisdom you've shared.`,
+        message: `Thank you for your guidance and inspiration throughout my academic journey at RMIT.\nYour passion for teaching and dedication to students has made a tremendous impact on my education. As I celebrate my graduation, I'm grateful for the knowledge and wisdom you've shared.`,
       };
 
     case "toho":
       return {
+        type,
         name: `Dear ${name}`,
         message: `The TOHO club wouldn't have been the same without you. Thanks for all the good times and support throughout our RMIT days. Really value the experiences we shared and how they've added to my university journey.\nAppreciate having you as part of this chapter!`,
       };
 
     case "capstone":
       return {
+        type,
         name: `Hey ${name}`,
-        message: `Really enjoyed working with you on our Capstone project! Your ideas and dedication made a big difference to our success. Thanks for being such a great teammate - made the whole experience much more enjoyable.\nAppreciate all your contributions!`,
+        message: `Really enjoyed working with you on our Capstone project! Your ideas and dedication made a big difference to our success.\nThanks for being such a great teammate - made the whole experience much more enjoyable.\nAppreciate all your contributions!`,
       };
 
     case "best":
       return {
+        type,
         name: `Dear ${name}`,
         message: `As I prepare to graduate, I want to take a moment to express my heartfelt gratitude for your unwavering support and friendship. Your presence in my life has made this journey at RMIT truly special. Thank you for being there through the ups and downs, and for being an incredible friend.`,
       };
     case "friend":
     default:
       return {
+        type,
         name: `Hey ${name}`,
-        message: `Thanks for making uni more fun! Appreciate all the laughs and good times at RMIT.\nCatch up soon?`,
+        message: `Thanks for making uni more fun!\nAppreciate all the laughs and good times at RMIT.\nCatch up soon?`,
       };
   }
 };

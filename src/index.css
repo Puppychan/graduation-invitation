@@ -36,12 +36,16 @@ html.dark {
   background: linear-gradient(to bottom right in oklab, #020617, #312e81, #172554) fixed;
 }
 
-/* Touch: the canvas owns drag/pinch; no page bounce or tap flash on mobile. */
+/* The canvas owns drag/pinch; the page never scrolls or rubber-bands. */
 canvas {
   touch-action: none;
 }
+html,
 body {
+  overflow: hidden;
   overscroll-behavior: none;
+}
+body {
   -webkit-tap-highlight-color: transparent;
 }
 

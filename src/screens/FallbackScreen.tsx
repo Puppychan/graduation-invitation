@@ -11,7 +11,7 @@ export default function FallbackScreen({ reason }: FallbackScreenProps) {
   return (
     <div
       className={twMerge(
-        "w-screen h-app flex-center px-4 font-dreamy",
+        "w-screen h-app flex-center overflow-y-auto px-4 py-6 font-dreamy",
         theme.background
       )}
     >

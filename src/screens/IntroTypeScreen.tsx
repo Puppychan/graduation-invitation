@@ -3,6 +3,15 @@ import { twMerge } from "tailwind-merge";
 import { useTheme } from "../context/theme-context";
 import { generateGraduationMessage } from "../utils/path-handle";
 
+// Longer messages get a wider box so they don't stack into a tall column.
+const MESSAGE_WIDTH: Record<string, string> = {
+  friend: "max-w-xl",
+  toho: "max-w-2xl",
+  capstone: "max-w-2xl",
+  lecturer: "max-w-3xl",
+  best: "max-w-5xl",
+};
+
 interface Props {
   onComplete: () => void;
 }
@@ -15,6 +24,7 @@ export default function IntroTypeScreen({ onComplete }: Props) {
   const [showFinalMessage, setShowFinalMessage] = useState(false);
 
   const {
+    type: greetingType,
     name: fullGreeting,
     message: secondaryText,
     finalMessage: tertiaryText,
@@ -79,7 +89,7 @@ export default function IntroTypeScreen({ onComplete }: Props) {
         </div>
 
         {isTypingComplete && (
-          <div className="mb-6 max-w-xl">
+          <div className={twMerge("mb-6", MESSAGE_WIDTH[greetingType] ?? "max-w-xl")}>
             <p className="text-xl/9 sm:text-2xl/9 text-center text-balance whitespace-pre-line text-violet-800 dark:text-violet-200 font-medium">
               {displaySecondary}
               {displaySecondary.length === secondaryText.length ? (
