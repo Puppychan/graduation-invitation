@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-// Active = tab visible AND window focused (not another tab or another app).
-// Also mirrored on <html data-page-inactive> so CSS can freeze animations.
-let focused = typeof document === "undefined" ? true : document.hasFocus();
+// Active = tab visible AND not blurred (other tab or app in front). Starts
+// focused: iframes and DevTools report no focus at load but must still render.
+let focused = true;
 const listeners = new Set<() => void>();
 
 const isActive = () => focused && document.visibilityState === "visible";
@@ -23,7 +23,6 @@ const onBlur = () => {
 
 function subscribe(listener: () => void) {
   if (listeners.size === 0) {
-    focused = document.hasFocus();
     window.addEventListener("focus", onFocus);
     window.addEventListener("blur", onBlur);
     window.addEventListener("pageshow", notify);

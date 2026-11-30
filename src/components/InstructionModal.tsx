@@ -1,11 +1,33 @@
 import { useEffect } from "react";
-import { FaMousePointer, FaArrowsAltH, FaSearchPlus, FaSearchMinus } from "react-icons/fa";
-import { MdSwipe, MdClose } from "react-icons/md";
+import { MdClose } from "react-icons/md";
+import { TbArrowsLeftRight, TbRotate360, TbZoomInArea } from "react-icons/tb";
 
 interface InstructionModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+// Candy-coloured tips, matching the torus rings and bubbles in the 3D scene.
+const TIPS = [
+  {
+    title: "Drag to spin",
+    text: "Turn the scene all the way around, a full 360°.",
+    chip: "from-pink-300 to-rose-500",
+    icon: <TbRotate360 />,
+  },
+  {
+    title: "Scroll or pinch",
+    text: "Zoom in and out, just a little, to peek closer.",
+    chip: "from-violet-300 to-fuchsia-500",
+    icon: <TbZoomInArea />,
+  },
+  {
+    title: "Arrow keys or buttons",
+    text: "Glide to the next or previous slide.",
+    chip: "from-amber-200 to-orange-400",
+    icon: <TbArrowsLeftRight />,
+  },
+];
 
 export default function InstructionModal({ isOpen, onClose }: InstructionModalProps) {
   useEffect(() => {
@@ -19,75 +41,93 @@ export default function InstructionModal({ isOpen, onClose }: InstructionModalPr
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex-center bg-black/70 backdrop-blur-sm px-0.5 md:px-4">
-      <div className="relative 
-      bg-gradient-to-br from-red-50 to-orange-50 dark:from-slate-800 dark:to-slate-950 
-      text-gray-800 dark:text-gray-100 rounded-2xl shadow-2xl w-full max-w-lg md:max-w-xl 
-      px-4 py-9 md:p-8 overflow-y-auto md:h-auto max-h-[90vh]">
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-xl text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors duration-200"
-          aria-label="Close"
-        >
-          <MdClose className="display-icon" />
-        </button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="instructions-title"
+      className="fixed inset-0 z-50 flex-center px-3 md:px-4
+      bg-indigo-950/30 dark:bg-slate-950/55 backdrop-blur-md"
+    >
+      <div className="relative w-full max-w-lg md:max-w-xl motion-safe:animate-jelly-in">
+        {/* Floating candy: rings and bubbles like the 3D scene */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -top-7 -left-3 size-14 rounded-full
+          border-[10px] border-pink-400 shadow-lg shadow-pink-500/40 motion-safe:animate-float-soft"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-6 -right-2 size-12 rounded-full
+          border-[9px] border-violet-300 shadow-lg shadow-violet-500/40
+          motion-safe:animate-float-soft [animation-delay:-3s]"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-1/3 -right-5 size-7 rounded-full
+          bg-[radial-gradient(circle_at_30%_30%,#fff,#bff5de_60%,#8fe3c0)]
+          motion-safe:animate-float-soft [animation-delay:-1.5s]"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-1/4 -left-5 size-6 rounded-full
+          bg-[radial-gradient(circle_at_30%_30%,#fff,#ffe3a8_60%,#ffc27a)]
+          motion-safe:animate-float-soft [animation-delay:-4.5s]"
+        />
 
-        {/* Header */}
-        <h2 className="text-2xl lg:text-3xl font-bold mb-1 
-        bg-clip-text-transparent bg-grad-to-r-purple-pink">
-          🧭 How to Navigate
-        </h2>
-        <h2 className="text-base lg:text-lg font-light italic mb-6 
-        bg-clip-text-transparent bg-grad-to-tl-purple-pink">
-          You should use laptop or desktop for the best experience!
-        </h2>
+        <div className="jelly-card px-5 py-9 md:px-9 md:py-10 max-h-[90vh] overflow-y-auto">
+          {/* Close Button */}
+          <button
+            onClick={onClose}
+            className="gummy absolute top-4 right-4 flex size-10 items-center justify-center
+            rounded-full bg-white/60 dark:bg-white/15 text-fuchsia-700 dark:text-pink-100
+            hover:bg-white/90 dark:hover:bg-white/25 shadow-sm"
+            aria-label="Close"
+          >
+            <MdClose className="text-2xl" />
+          </button>
 
-        {/* Instructions */}
-        <div className="space-y-6 text-base">
-          <div className="instruction-row">
-            <div className="instruction-icon-container bg-blue-100 dark:bg-blue-900/30">
-              <FaMousePointer className="text-xl text-blue-600 dark:text-blue-400" />
-            </div>
-            <span className="font-medium"><strong>Click and drag</strong> to rotate the scene and view different angles.</span>
-          </div>
-          
-          <div className="instruction-row">
-            <div className="instruction-icon-container bg-green-100 dark:bg-green-900/30">
-              <FaArrowsAltH className="text-xl text-green-600 dark:text-green-400" />
-            </div>
-            <span className="font-medium"><strong>Right click + drag</strong> (or two-finger drag) to pan around.</span>
-          </div>
-          
-          <div className="instruction-row">
-            <div className="instruction-icon-container bg-pink-100 dark:bg-pink-900/30">
-              <div className="flex gap-1">
-                <FaSearchPlus className="text-xl text-pink-600 dark:text-pink-400" />
-                <FaSearchMinus className="text-xl text-pink-600 dark:text-pink-400" />
-              </div>
-            </div>
-            <span className="font-medium">Click and drag to zoom in and out and explore sections.</span>
-          </div>
-          
-          <div className="instruction-row">
-            <div className="instruction-icon-container bg-purple-100 dark:bg-purple-900/30">
-              <MdSwipe className="text-xl text-purple-600 dark:text-purple-400" />
-            </div>
-            <span className="font-medium">Use arrow keys to switch sections.</span>
-          </div>
+          {/* Header */}
+          <h2
+            id="instructions-title"
+            className="font-dreamy font-bold text-4xl md:text-5xl leading-tight mb-1 pr-10
+            bg-linear-to-r from-orange-500 via-pink-500 to-fuchsia-600
+            dark:from-orange-300 dark:via-pink-300 dark:to-fuchsia-300
+            bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgb(255_120_190/0.6)]"
+          >
+            How to explore
+          </h2>
+          <p className="font-dreamy font-semibold italic text-lg md:text-xl mb-7 text-fuchsia-900/80 dark:text-pink-100/80">
+            Best enjoyed on a laptop or desktop.
+          </p>
+
+          {/* Instructions */}
+          <ul className="space-y-3 md:space-y-4">
+            {TIPS.map(({ title, text, chip, icon }) => (
+              <li key={title} className="instruction-row">
+                <div className={`instruction-icon-container bg-linear-to-br ${chip}`}>
+                  {icon}
+                </div>
+                <div className="font-dreamy leading-snug text-left">
+                  <p className="font-bold text-xl md:text-2xl">{title}</p>
+                  <p className="font-semibold text-lg md:text-xl opacity-85">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {/* Dismiss button */}
+          <button
+            onClick={onClose}
+            autoFocus
+            className="gummy mt-8 w-full cursor-pointer rounded-full px-6 py-3 lg:py-3.5
+            font-dreamy font-bold text-2xl text-white
+            bg-linear-to-r from-orange-300 via-pink-400 to-fuchsia-500
+            hover:from-amber-200 hover:via-pink-300 hover:to-violet-400
+            shadow-lg shadow-pink-500/40 hover:shadow-xl hover:shadow-pink-400/60"
+          >
+            Let&apos;s explore ✨
+          </button>
         </div>
-
-        {/* Dismiss button */}
-        <button
-          onClick={onClose}
-          className="mt-8 w-full px-5 py-2 lg:py-3 cursor-pointer
-          bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 
-          text-white 
-          font-medium rounded-xl shadow-lg 
-          gummy"
-        >
-          Got it!
-        </button>
       </div>
     </div>
   );
