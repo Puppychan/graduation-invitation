@@ -47,8 +47,8 @@ Examples (as shown on the intro screen):
 
 Rules to know:
 
-- Use **hyphens for spaces**. Each word gets a capital first letter (`mai-nhung` becomes `Mai Nhung`); the other letters keep their case.
-- **Lecturer titles:** start the name with `mr.`, `ms.`, `mrs.`, `dr.` or `prof.`, then the name, which can be several words (`lec_mr.nguyen-van-a`).
+- Hyphens, underscores and spaces separate words. **Every word is capitalized**: `mai-nhung`, `MAI-NHUNG` and `mAi-nHung` all become `Mai Nhung`, and `o'brien` becomes `O'Brien`. A word typed like `McDonald` (capital first, mixed after) keeps its capitals.
+- **Lecturer titles:** start with `mr`, `ms`, `mrs`, `dr` or `prof`, followed by `.`, `-`, `_` or a space, then the name, which can be several words and is capitalized like any other (`lec_mr.nguyen-van-a`, `lec_dr-smith` and `lec_MR.NGUYEN` become "Dear Mr. Nguyen Van A", "Dear Dr. Smith" and "Dear Mr. Nguyen").
 - Prefixes (`lec_`, `toho_`, `capstone_`, `best_`) are **lowercase and case-sensitive**. `/Toho_an` is treated as a plain name.
 - A trailing slash is fine: `/toho_linh-pham/` works like `/toho_linh-pham`.
 - Accented and encoded characters are decoded, so `/best_nguy%E1%BB%85n-an` reads as "Dear Nguyễn An". Hyphens (or `%20`) separate words.

@@ -1,12 +1,16 @@
-// Capitalize a name word: "nguyễn" -> "Nguyễn", "o'brien" -> "O'Brien"
-const capitalizeWord = (word: string) =>
-  word
+// Capitalize one name word: "nguyễn" and "NGUYEN" -> "Nguyễn", "o'brien" -> "O'Brien".
+// A word typed like "McDonald" (capital first, mixed after) is kept as written.
+const capitalizeWord = (word: string) => {
+  const letters = word.replace(/[^\p{L}]/gu, "");
+  const untrusted = /^\p{Ll}/u.test(word) || (letters.length > 1 && letters === letters.toUpperCase());
+  return (untrusted ? word.toLowerCase() : word)
     .replace(/^\p{L}/u, (c) => c.toUpperCase())
     .replace(/^(\p{L}['’])(\p{L})/u, (_, head: string, c: string) => head + c.toUpperCase());
+};
 
-// Capitalizes every word of a name; hyphens and spaces both separate words
+// Capitalizes every word of a name; hyphens, underscores and spaces separate words
 export const formatName = (name: string) => {
-  const words = name.split(/[-\s]+/).filter(Boolean);
+  const words = name.split(/[-_\s]+/).filter(Boolean);
   return words.length ? words.map(capitalizeWord).join(" ") : "friend";
 };
 
@@ -21,7 +25,7 @@ export const GREETING_TYPES: { type: GreetingType; label: string; prefix: string
 ];
 export const LECTURER_TITLES = ["Mr.", "Ms.", "Mrs.", "Dr.", "Prof."];
 
-const TITLE_PATTERN = /^(mr|ms|mrs|dr|prof)\.(.+)$/i;
+const TITLE_PATTERN = /^(mr|ms|mrs|dr|prof)(?:[.\-_\s]+(.*))?$/i;
 
 // Reads the greeting type and name from one URL path segment.
 export const parsePathSegment = (lastSegment: string) => {
@@ -32,11 +36,12 @@ export const parsePathSegment = (lastSegment: string) => {
   // Check for different prefixes
   if (lastSegment.startsWith("lec_")) {
     const name = lastSegment.substring(4);
-    // A title like "mr." or "dr." is kept, the rest is formatted as a name
+    // A title (mr. / dr- / prof_ ...) is kept, the rest is formatted as a name
     const match = name.match(TITLE_PATTERN);
     if (match) {
-      const title = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
-      return { type: "lecturer", name: `${title}. ${formatName(match[2])}` };
+      const title = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase() + ".";
+      const rest = (match[2] ?? "").replace(/^[.\-_\s]+/, "");
+      return { type: "lecturer", name: rest ? `${title} ${formatName(rest)}` : title };
     }
     return { type: "lecturer", name: formatName(name) };
   }
