@@ -1,4 +1,5 @@
 import { CameraControls } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { ComponentRef } from "react";
 import * as THREE from "three";
@@ -6,7 +7,6 @@ import WelcomeSection from "../../sections/WelcomeSection";
 import SubtitleSection from "../../sections/SubtitleSection";
 import SchoolSection from "../../sections/SchoolSection";
 import InvitationSection from "../../sections/InvitationSection";
-import debounce from "lodash/debounce";
 
 interface SceneProps {
   setCurrentSection: (section: number) => void;
@@ -15,6 +15,8 @@ interface SceneProps {
   setIsClickedNavButton: (value: -1 | 0 | 1) => void;
   sectionPositions: THREE.Vector3[];
   sectionOffsets: THREE.Vector3[];
+  // Fires true when the camera starts flying to another slide, false on arrival
+  onMovingChange?: (moving: boolean) => void;
 }
 
 // The user may rotate freely (360° around the slide) but can only zoom a
@@ -27,6 +29,20 @@ const MAX_POLAR = THREE.MathUtils.degToRad(170); // the camera never flips
 const DOLLY_SPEED = 0.35;
 const SMOOTH_TIME = 0.35;
 const DRAG_SMOOTH_TIME = 0.2;
+
+// Slide-to-slide flight: fixed length so the UI can lock for exactly as long.
+const FLIGHT_SECONDS = 1.6;
+const smootherstep = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+
+interface Flight {
+  startedAt: number;
+  index: number;
+  offset: THREE.Vector3;
+  fromPos: THREE.Vector3;
+  fromTarget: THREE.Vector3;
+  toPos: THREE.Vector3;
+  toTarget: THREE.Vector3;
+}
 
 type Controls = NonNullable<ComponentRef<typeof CameraControls>>;
 
@@ -54,137 +70,115 @@ export function CustomCameraControls({
   setIsClickedNavButton,
   sectionPositions,
   sectionOffsets,
+  onMovingChange,
 }: SceneProps) {
   const controlsRef = useRef<Controls | null>(null);
-  const zPosition = useRef(sectionOffsets[0].z);
-  const isTransitioning = useRef(false);
-  const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null
+  const flightRef = useRef<Flight | null>(null);
+  const tmpPos = useMemo(() => new THREE.Vector3(), []);
+  const tmpTarget = useMemo(() => new THREE.Vector3(), []);
+
+  // Arrive: re-lock zoom around the new slide and hand control back
+  const finishFlight = useCallback(
+    (flight: Flight) => {
+      const controls = controlsRef.current;
+      flightRef.current = null;
+      if (controls) {
+        controls.normalizeRotations();
+        applyLimits(controls, flight.offset.length());
+        controls.enabled = true;
+      }
+      setCurrentSection(flight.index);
+      setIsClickedNavButton(0);
+      onMovingChange?.(false);
+    },
+    [onMovingChange, setCurrentSection, setIsClickedNavButton]
   );
 
-  // Navigate to a specific section with animation
+  // Start flying to a slide. Returns false if it can't start (busy / no-op).
   const navigateToSection = useCallback(
-    (sectionIndex: number) => {
-      if (!controlsRef.current || isTransitioning.current) return;
-
-      console.log("Navigating to section", sectionIndex);
-      isTransitioning.current = true;
-
-      const targetPosition = sectionPositions[sectionIndex];
-
-      // Clear any pending safety timer
-      if (transitionTimeoutRef.current) {
-        clearTimeout(transitionTimeoutRef.current);
-        transitionTimeoutRef.current = null;
+    (index: number) => {
+      const controls = controlsRef.current;
+      if (!controls || flightRef.current || index === currentSection) {
+        return false;
       }
 
-      const controls = controlsRef.current;
-      const offset = sectionOffsets[sectionIndex];
-      const cameraPos = targetPosition.clone().add(offset);
+      const offset = sectionOffsets[index];
+      const toTarget = sectionPositions[index].clone();
 
-      // No user input and no limits while the camera flies to the next slide
+      // No input and no limits while flying; keep the short way round
       controls.enabled = false;
       applyLimits(controls, null);
-      // Fly the short way round even after the user spun the scene several times
       controls.normalizeRotations();
 
-      let finished = false;
-      const finish = () => {
-        if (finished) return;
-        finished = true;
-        if (transitionTimeoutRef.current) {
-          clearTimeout(transitionTimeoutRef.current);
-          transitionTimeoutRef.current = null;
-        }
-        if (controlsRef.current === controls) {
-          controls.normalizeRotations();
-          // Re-lock zoom to a small window around this slide
-          applyLimits(controls, offset.length());
-          controls.enabled = true;
-        }
-        setCurrentSection(sectionIndex);
-        zPosition.current = cameraPos.z;
-        isTransitioning.current = false;
-        setIsClickedNavButton(0); // Reset button click state
-        console.log("Animation complete, now at section:", sectionIndex);
+      flightRef.current = {
+        startedAt: performance.now(),
+        index,
+        offset,
+        fromPos: controls.getPosition(new THREE.Vector3()),
+        fromTarget: controls.getTarget(new THREE.Vector3()),
+        toPos: toTarget.clone().add(offset),
+        toTarget,
       };
-
-      // Resolves exactly when the camera has arrived
-      controls
-        .setLookAt(
-          cameraPos.x,
-          cameraPos.y,
-          cameraPos.z,
-          targetPosition.x,
-          targetPosition.y,
-          targetPosition.z,
-          true // animate
-        )
-        .then(finish, finish);
-
-      // Safety net so navigation can never get stuck
-      transitionTimeoutRef.current = setTimeout(finish, 3000);
+      onMovingChange?.(true);
+      return true;
     },
-    [sectionOffsets, sectionPositions, setCurrentSection, setIsClickedNavButton]
+    [currentSection, onMovingChange, sectionOffsets, sectionPositions]
   );
 
-  // Debounced transition function using lodash
-  const debouncedNavigateToSection = useMemo(
-    () =>
-      debounce(navigateToSection, 1000, {
-        leading: true,
-        trailing: false,
-      }),
-    [navigateToSection]
-  );
+  // Drive the flight with an eased, wall-clock timed interpolation
+  useFrame(() => {
+    const flight = flightRef.current;
+    const controls = controlsRef.current;
+    if (!flight || !controls) return;
 
-  // Handle keyboard navigation
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (isTransitioning.current) return;
+    const t = Math.min(
+      1,
+      (performance.now() - flight.startedAt) / 1000 / FLIGHT_SECONDS
+    );
+    const k = smootherstep(t);
+    tmpPos.lerpVectors(flight.fromPos, flight.toPos, k);
+    tmpTarget.lerpVectors(flight.fromTarget, flight.toTarget, k);
+    controls.setLookAt(
+      tmpPos.x,
+      tmpPos.y,
+      tmpPos.z,
+      tmpTarget.x,
+      tmpTarget.y,
+      tmpTarget.z,
+      false
+    );
+    if (t >= 1) finishFlight(flight);
+  });
 
-      if (
-        event.key === "ArrowRight" &&
-        currentSection < sectionPositions.length - 1
-      ) {
-        debouncedNavigateToSection(currentSection + 1);
-      } else if (event.key === "ArrowLeft" && currentSection > 0) {
-        debouncedNavigateToSection(currentSection - 1);
-      }
-    },
-    [currentSection, debouncedNavigateToSection, sectionPositions.length]
-  );
-
-  // Clean up timeouts on unmount
+  // Keyboard navigation (ignored mid-flight by navigateToSection)
   useEffect(() => {
-    // Add keyboard event listeners
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-
-      // Clear timeouts
-      if (transitionTimeoutRef.current) {
-        clearTimeout(transitionTimeoutRef.current);
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight" && currentSection < sectionPositions.length - 1) {
+        navigateToSection(currentSection + 1);
+      } else if (event.key === "ArrowLeft" && currentSection > 0) {
+        navigateToSection(currentSection - 1);
       }
     };
-  }, [handleKeyDown]);
-  // Clean up timeouts on unmount
-  // Handle navigation button trigger
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [currentSection, navigateToSection, sectionPositions.length]);
+
+  // Prev / next buttons
   useEffect(() => {
     if (isClickedNavButton === 0) return;
-
-    const nextIndex =
-      isClickedNavButton === 1
-        ? Math.min(sectionPositions.length - 1, currentSection + 1)
-        : Math.max(0, currentSection - 1);
-
-    debouncedNavigateToSection(nextIndex);
+    const nextIndex = THREE.MathUtils.clamp(
+      currentSection + isClickedNavButton,
+      0,
+      sectionPositions.length - 1
+    );
+    // Not started (busy or already there): clear the request so it can't replay
+    if (!navigateToSection(nextIndex)) setIsClickedNavButton(0);
   }, [
     isClickedNavButton,
     currentSection,
+    navigateToSection,
     sectionPositions.length,
-    debouncedNavigateToSection,
+    setIsClickedNavButton,
   ]);
 
   // drei re-creates the controls when the real camera replaces the default,
@@ -243,6 +237,7 @@ export default function Scene({
   setIsClickedNavButton,
   sectionPositions,
   sectionOffsets,
+  onMovingChange,
 }: SceneProps) {
   // Stable tuples so the memoised sections never see "new" props
   const positions = useMemo(
@@ -259,6 +254,7 @@ export default function Scene({
         setIsClickedNavButton={setIsClickedNavButton}
         sectionOffsets={sectionOffsets}
         sectionPositions={sectionPositions}
+        onMovingChange={onMovingChange}
       />
 
       {/* Welcome Section (visible from far) */}

@@ -19,6 +19,7 @@ import TopBar from "../components/TopBar";
 
 export default function Home() {
   const [currentSection, setCurrentSection] = useState(0);
+  const [isMoving, setIsMoving] = useState(false);
   const [isClickedNavButtons, setIsClickedNavButtons] = useState<-1 | 0 | 1>(0); // -1: Prev, 0: None, 1: Next
   const { theme } = useTheme();
 
@@ -60,6 +61,7 @@ export default function Home() {
             setIsClickedNavButton={setIsClickedNavButtons}
             sectionPositions={sectionPositions}
             sectionOffsets={sectionOffsets}
+            onMovingChange={setIsMoving}
           />
           <Preload all />
         </Suspense>
@@ -104,6 +106,7 @@ export default function Home() {
         onNext={onClickNextSection}
         currentSection={currentSection}
         totalSections={sectionPositions.length}
+        isMoving={isMoving}
       />
       <TopBar />
     </div>

@@ -13,6 +13,8 @@ interface BottomBarProps {
   onPrev: () => void;
   currentSection: number;
   totalSections: number;
+  // True while the camera flies between slides: buttons show as disabled
+  isMoving?: boolean;
 }
 
 function NavigateButtons({
@@ -20,12 +22,14 @@ function NavigateButtons({
   onPrev,
   currentSection,
   totalSections,
+  isMoving = false,
 }: BottomBarProps) {
   return (
     <div className="flex-center gap-2 lg:gap-8">
       <button
         onClick={onPrev}
-        disabled={currentSection === 0}
+        disabled={isMoving || currentSection === 0}
+        aria-busy={isMoving}
         className="nav-button"
         aria-label="Previous section"
       >
@@ -36,7 +40,8 @@ function NavigateButtons({
       </div>
       <button
         onClick={onNext}
-        disabled={currentSection === totalSections - 1}
+        disabled={isMoving || currentSection === totalSections - 1}
+        aria-busy={isMoving}
         className="nav-button"
         aria-label="Next section"
       >
@@ -52,6 +57,7 @@ export function BottomBar({
   onPrev,
   currentSection,
   totalSections,
+  isMoving,
 }: BottomBarProps) {
   return (
     <div
@@ -76,6 +82,7 @@ export function BottomBar({
         onPrev={onPrev}
         currentSection={currentSection}
         totalSections={totalSections}
+        isMoving={isMoving}
       />
       <div className="display-text-color bar-component-container">
         <a

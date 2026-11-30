@@ -51,7 +51,8 @@
     @apply text-fuchsia-100 dark:text-slate-700;
     @apply text-lg md:text-xl lg:text-2xl p-2;
     @apply rounded-full shadow drop-shadow transition-all;
-    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply active:scale-90;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed duration-75;
   }
 
   .instruction-row {
