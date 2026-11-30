@@ -19,7 +19,9 @@ A beautiful, interactive 3D web-based graduation invitation built with React Thr
 
 ## 🔗 Personalized links
 
-The intro screen greets each visitor by name. The greeting and message are chosen from the **last segment of the URL path**, so one deployment can address different people:
+The intro screen greets each visitor by name. The greeting and message are chosen from the **last segment of the URL path**, so one deployment can address different people.
+
+> 💡 **Don't want to type links by hand?** Open **`/demo`**: type a name, choose who it is for (and a title for lecturers), preview the greeting, then copy the link or open the invitation.
 
 | Path | Greeting | Message written for |
 | --- | --- | --- |
@@ -37,7 +39,8 @@ Examples (as shown on the intro screen):
 | `/mai-nhung` | Hey Mai Nhung |
 | `/lec_mr.nguyen` | Dear Mr. Nguyen |
 | `/lec_ms.tran` | Dear Ms. Tran |
-| `/lec_dr-smith` | Dear Dr Smith |
+| `/lec_dr.smith` | Dear Dr. Smith |
+| `/lec_mr.nguyen-van-a` | Dear Mr. Nguyen Van A |
 | `/toho_linh-pham` | Dear Linh Pham |
 | `/capstone_team-alpha` | Hey Team Alpha |
 | `/best_my-friend` | Dear My Friend |
@@ -45,16 +48,25 @@ Examples (as shown on the intro screen):
 Rules to know:
 
 - Use **hyphens for spaces**. Each word gets a capital first letter (`mai-nhung` becomes `Mai Nhung`); the other letters keep their case.
-- **Lecturer titles:** start the name with `mr.` or `ms.` and follow it with one word (`lec_mr.nguyen`). Other titles work as plain words (`lec_dr-smith`).
+- **Lecturer titles:** start the name with `mr.`, `ms.`, `mrs.`, `dr.` or `prof.`, then the name, which can be several words (`lec_mr.nguyen-van-a`).
 - Prefixes (`lec_`, `toho_`, `capstone_`, `best_`) are **lowercase and case-sensitive**. `/Toho_an` is treated as a plain name.
-- **No trailing slash.** `/toho_linh-pham/` falls back to "Hey friend".
-- Don't use spaces or encoded characters. `%20` is not decoded, so use hyphens instead.
+- A trailing slash is fine: `/toho_linh-pham/` works like `/toho_linh-pham`.
+- Accented and encoded characters are decoded, so `/best_nguy%E1%BB%85n-an` reads as "Dear Nguyễn An". Hyphens (or `%20`) separate words.
 - Only the last path segment is read, so `/invite/best_an` also works.
 - A missing name after a prefix (`/toho_`) becomes "friend".
+- `/demo` is reserved for the link maker, so a friend named "Demo" needs another spelling (for example `/demo-1`).
 
 ### Changing the messages
 
 The names and messages live in `generateGraduationMessage()` in [`src/utils/path-handle.ts`](src/utils/path-handle.ts). A `\n` inside a message becomes a line break on screen. To add a new group, add a prefix check in `getNameFromPath()` and a matching `case` in `generateGraduationMessage()`.
+
+### Link previews (metadata)
+
+Each personal link gets its own title and description, for example `Dear Mr. Nguyen, you're invited to Nhung's graduation`, starting with the person's name and followed by the first line of their message.
+
+- **Browser tab and JavaScript-aware consumers:** [`src/utils/page-meta.ts`](src/utils/page-meta.ts) updates `<title>` and the description, Open Graph and Twitter tags when the page loads.
+- **Link previews (Slack, Messenger, Zalo, iMessage...):** these crawlers do not run JavaScript, so the Netlify Edge Function [`netlify/edge-functions/page-meta.ts`](netlify/edge-functions/page-meta.ts) writes the same tags into the HTML on the server. It needs no setup beyond deploying to Netlify, and it only works there: `pnpm dev` and `pnpm preview` update the tab title but not the preview.
+- `/` keeps the default metadata from `index.html`. Chat apps cache previews, so a link shared before this change may keep its old preview until the cache refreshes.
 
 ### Hosting
 

@@ -2,35 +2,38 @@
 export const formatName = (name: string) => {
   if (!name) return "friend";
   return name
-    .split("-")
+    .split(/[-\s]+/)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 };
 
-export const getNameFromPath = () => {
-  const pathSegments = window.location.pathname.split("/");
-  const lastSegment = pathSegments[pathSegments.length - 1];
+// Greeting types and the URL prefix that selects each one.
+export type GreetingType = "friend" | "lecturer" | "toho" | "capstone" | "best";
+export const GREETING_TYPES: { type: GreetingType; label: string; prefix: string }[] = [
+  { type: "friend", label: "Friend", prefix: "" },
+  { type: "lecturer", label: "Lecturer", prefix: "lec_" },
+  { type: "toho", label: "TOHO club", prefix: "toho_" },
+  { type: "capstone", label: "Capstone team", prefix: "capstone_" },
+  { type: "best", label: "Best friend", prefix: "best_" },
+];
+export const LECTURER_TITLES = ["Mr.", "Ms.", "Mrs.", "Dr.", "Prof."];
 
-  // Check if there is a type prefix (e.g., lec_, toho_, capstone_)
-  if (!lastSegment || lastSegment === "") {
+const TITLE_PATTERN = /^(mr|ms|mrs|dr|prof)\.(.+)$/i;
+
+// Reads the greeting type and name from one URL path segment.
+export const parsePathSegment = (lastSegment: string) => {
+  if (!lastSegment) {
     return { type: "generic", name: "friend" };
   }
 
   // Check for different prefixes
   if (lastSegment.startsWith("lec_")) {
     const name = lastSegment.substring(4);
-    // Format lecturer name (mr.john -> Mr. John)
-    let prefix = "";
-    if (name.toLowerCase().startsWith("mr.")) {
-      prefix = "Mr. ";
-      const formattedName =
-        prefix + name.substring(3).charAt(0).toUpperCase() + name.substring(4);
-      return { type: "lecturer", name: formattedName };
-    } else if (name.toLowerCase().startsWith("ms.")) {
-      prefix = "Ms. ";
-      const formattedName =
-        prefix + name.substring(3).charAt(0).toUpperCase() + name.substring(4);
-      return { type: "lecturer", name: formattedName };
+    // A title like "mr." or "dr." is kept, the rest is formatted as a name
+    const match = name.match(TITLE_PATTERN);
+    if (match) {
+      const title = match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase();
+      return { type: "lecturer", name: `${title}. ${formatName(match[2])}` };
     }
     return { type: "lecturer", name: formatName(name) };
   }
@@ -51,8 +54,35 @@ export const getNameFromPath = () => {
   return { type: "friend", name: formatName(lastSegment) };
 };
 
-export const generateGraduationMessage = () => {
-  const { name, type } = getNameFromPath();
+// Last non-empty path segment, decoded so "Nguy%E1%BB%85n" reads as Nguyễn
+export const lastSegmentFromPathname = (pathname: string) => {
+  const segments = pathname.split("/").filter(Boolean);
+  const last = segments[segments.length - 1] ?? "";
+  try {
+    return decodeURIComponent(last);
+  } catch {
+    return last; // malformed escape: use the raw segment
+  }
+};
+
+export const getNameFromPath = () =>
+  parsePathSegment(lastSegmentFromPathname(window.location.pathname));
+
+// The invitation path for a type and name, e.g. lecturer + Mr. + "Nguyen" -> /lec_mr.nguyen
+export const buildGreetingPath = (type: GreetingType, name: string, title = "") => {
+  const slug = name
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[^\p{L}\p{N}-]/gu, "")
+    .replace(/-+/g, "-")
+    .toLowerCase();
+  const prefix = GREETING_TYPES.find((t) => t.type === type)?.prefix ?? "";
+  if (!slug && !prefix) return "/";
+  const titlePart = type === "lecturer" && slug && title ? title.toLowerCase() : "";
+  return "/" + encodeURIComponent(`${prefix}${titlePart}${slug}`);
+};
+
+export const buildGreeting = (type: string, name: string) => {
   switch (type) {
     case "lecturer":
       return {
@@ -89,4 +119,9 @@ export const generateGraduationMessage = () => {
         message: `Thanks for making uni more fun!\nAppreciate all the laughs and good times at RMIT.\nCatch up soon?`,
       };
   }
+};
+
+export const generateGraduationMessage = () => {
+  const { type, name } = getNameFromPath();
+  return buildGreeting(type, name);
 };

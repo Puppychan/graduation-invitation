@@ -10,10 +10,16 @@ export {}
 declare global {
   const Activity: typeof import('react').Activity
   const Fragment: typeof import('react').Fragment
+  const GREETING_TYPES: typeof import('./utils/path-handle').GREETING_TYPES
+  const LECTURER_TITLES: typeof import('./utils/path-handle').LECTURER_TITLES
   const SCREEN_SIZES: typeof import('./utils/screen-size-constants').SCREEN_SIZES
   const Suspense: typeof import('react').Suspense
   const ThemeContext: typeof import('./context/theme-context').ThemeContext
+  const applyPageMeta: typeof import('./utils/page-meta').applyPageMeta
   const bubbleColors: typeof import('./utils/color').bubbleColors
+  const buildGreeting: typeof import('./utils/path-handle').buildGreeting
+  const buildGreetingPath: typeof import('./utils/path-handle').buildGreetingPath
+  const buildPageMeta: typeof import('./utils/page-meta').buildPageMeta
   const cache: typeof import('react').cache
   const cacheSignal: typeof import('react').cacheSignal
   const candyColors: typeof import('./utils/color').candyColors
@@ -26,10 +32,13 @@ declare global {
   const generateGraduationMessage: typeof import('./utils/path-handle').generateGraduationMessage
   const getNameFromPath: typeof import('./utils/path-handle').getNameFromPath
   const hasWebGL2: typeof import('./utils/webgl').hasWebGL2
+  const lastSegmentFromPathname: typeof import('./utils/path-handle').lastSegmentFromPathname
   const lazy: typeof import('react').lazy
   const lightTheme: typeof import('./utils/color').lightTheme
   const memo: typeof import('react').memo
+  const parsePathSegment: typeof import('./utils/path-handle').parsePathSegment
   const quality: typeof import('./utils/quality').quality
+  const rewriteMetaHtml: typeof import('./utils/page-meta').rewriteMetaHtml
   const samePropsByValue: typeof import('./utils/memo-props').samePropsByValue
   const scaled: typeof import('./utils/quality').scaled
   const startTransition: typeof import('react').startTransition
@@ -59,6 +68,12 @@ declare global {
 }
 // for type re-export
 declare global {
+  // @ts-ignore
+  export type { PageMeta } from './utils/page-meta'
+  import('./utils/page-meta')
+  // @ts-ignore
+  export type { GreetingType } from './utils/path-handle'
+  import('./utils/path-handle')
   // @ts-ignore
   export type { GeneralGroupProps } from './utils/types'
   import('./utils/types')

@@ -7,6 +7,9 @@ import useViewportHeight from "./utils/useViewportHeight";
 import StarryBackground from "./components/StarryBackground";
 import ErrorBoundary from "./components/ErrorBoundary";
 import FallbackScreen from "./screens/FallbackScreen";
+import DemoScreen from "./screens/DemoScreen";
+import { lastSegmentFromPathname } from "./utils/path-handle";
+import { applyPageMeta, buildPageMeta } from "./utils/page-meta";
 import { hasWebGL2 } from "./utils/webgl";
 
 // The 3D scene (three.js + drei) is heavy and only needed after the intro,
@@ -18,6 +21,11 @@ const THEME_KEY = "preferred-theme";
 
 function App() {
   useViewportHeight();
+  // Personal title/description for the tab and JS-aware consumers (e.g. Google)
+  useEffect(() => {
+    const meta = buildPageMeta(lastSegmentFromPathname(window.location.pathname));
+    if (meta) applyPageMeta(meta, window.location.href);
+  }, []);
   // Start fetching the 3D scene while the intro plays
   useEffect(() => {
     loadHome();
@@ -53,6 +61,8 @@ function App() {
 
   const theme = useMemo(() => (isDark ? darkTheme : lightTheme), [isDark]);
   const [showWelcome, setShowWelcome] = useState(true);
+  // /demo is a small page for making personal links; it skips the intro
+  const isDemo = /^\/demo\/?$/i.test(window.location.pathname);
 
   const handleWelcomeComplete = () => {
     setShowWelcome(false);
@@ -60,7 +70,9 @@ function App() {
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {showWelcome ? (
+      {isDemo ? (
+        <DemoScreen />
+      ) : showWelcome ? (
         <div className="h-screen">
           <StarryBackground />
           <IntroTypeScreen onComplete={handleWelcomeComplete} />
