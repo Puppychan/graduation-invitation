@@ -19,7 +19,7 @@ function GraduationText({
     <Text
       position={position}
       fontSize={fontSize}
-      font={bold ? "/fonts/CormorantInfant-Bold.ttf" : "/fonts/CormorantInfant-SemiBold.ttf"}
+      font={bold ? "/fonts/CormorantInfant-Bold.woff" : "/fonts/CormorantInfant-SemiBold.woff"}
       anchorX="left"
       anchorY="middle"
     >

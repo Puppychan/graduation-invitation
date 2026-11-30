@@ -12,8 +12,8 @@ useTexture.preload("/assets/rmit-logo-short.png");
 useTexture.preload("/assets/rmit-logo.svg");
 
 useLoader.preload(FontLoader, "/fonts/gt.json");
-// useLoader.preload(FontLoader, "/fonts/CormorantInfant-Bold.ttf");
-// useLoader.preload(FontLoader, "/fonts/CormorantInfant-SemiBold.ttf");
+// useLoader.preload(FontLoader, "/fonts/CormorantInfant-Bold.woff");
+// useLoader.preload(FontLoader, "/fonts/CormorantInfant-SemiBold.woff");
 
 useGLTF.preload("/models/graduation_cap_pro.glb");
 useGLTF.preload("/models/grass.glb");
