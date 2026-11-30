@@ -1,16 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import "./App.css";
 import { ThemeContext } from "./context/theme-context";
 import { darkTheme, lightTheme } from "./utils/color";
-import Home from "./screens/Home";
 import IntroTypeScreen from "./screens/IntroTypeScreen";
 import useViewportHeight from "./utils/useViewportHeight";
 import StarryBackground from "./components/StarryBackground";
+
+// The 3D scene (three.js + drei) is heavy and only needed after the intro,
+// so keep it out of the initial bundle.
+const loadHome = () => import("./screens/Home");
+const Home = lazy(loadHome);
 
 const THEME_KEY = "preferred-theme";
 
 function App() {
   useViewportHeight();
+  // Start fetching the 3D scene while the intro plays
+  useEffect(() => {
+    loadHome();
+  }, []);
   const [isDark, setIsDark] = useState(false);
   // Load from localStorage on mount
   useEffect(() => {
@@ -55,7 +63,9 @@ function App() {
           <IntroTypeScreen onComplete={handleWelcomeComplete} />
         </div>
       ) : (
-        <Home />
+        <Suspense fallback={null}>
+          <Home />
+        </Suspense>
       )}
     </ThemeContext.Provider>
   );

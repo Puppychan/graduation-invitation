@@ -1,22 +1,18 @@
-import { Html, useProgress } from "@react-three/drei";
+import { useProgress } from "@react-three/drei";
 
+// Plain DOM overlay rendered *outside* <Canvas>. drei's <Html> mounts its own
+// React root, which crashed (removeChild / "unmount a root while rendering")
+// when unmounted from a Suspense fallback.
 export default function CanvasLoader() {
   const { progress, active } = useProgress();
 
   if (!active || progress === 100) return null;
 
   return (
-    <Html
-      as="div"
-      center
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        color: "#F1F1F1",
-        fontSize: 20,
-        fontWeight: 800,
-      }}
+    <div
+      role="status"
+      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center"
+      style={{ color: "#F1F1F1", fontSize: 20, fontWeight: 800 }}
     >
       <svg
         aria-hidden="true"
@@ -38,6 +34,6 @@ export default function CanvasLoader() {
       >
         {progress > 0 ? `${progress.toFixed(2)}%` : "Loading..."}
       </p>
-    </Html>
+    </div>
   );
 }

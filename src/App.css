@@ -6,10 +6,6 @@
   text-align: center;
 }
 
-@layer base {
-  @apply box-border m-0 p-0;
-}
-
 @layer utilities {
   .h-full-fix {
     height: 100vh;

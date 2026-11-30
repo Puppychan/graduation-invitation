@@ -131,14 +131,37 @@ export function CustomCameraControls({
     debouncedNavigateToSection,
   ]);
 
+  // Only allow rotate + zoom. Disable panning (free drag) for every input.
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    // ACTION constants live on the underlying camera-controls class
+    const ACTION = (controls.constructor as unknown as {
+      ACTION: Record<string, number>;
+    }).ACTION;
+    const as = <T,>(v: number) => v as unknown as T;
+    type MB = typeof controls.mouseButtons;
+    type TC = typeof controls.touches;
+
+    controls.mouseButtons.left = as<MB["left"]>(ACTION.ROTATE);
+    controls.mouseButtons.middle = as<MB["middle"]>(ACTION.NONE);
+    controls.mouseButtons.right = as<MB["right"]>(ACTION.NONE);
+    controls.mouseButtons.wheel = as<MB["wheel"]>(ACTION.DOLLY);
+
+    controls.touches.one = as<TC["one"]>(ACTION.TOUCH_ROTATE);
+    controls.touches.two = as<TC["two"]>(ACTION.TOUCH_DOLLY_ROTATE); // pinch = zoom, no pan
+    controls.touches.three = as<TC["three"]>(ACTION.NONE);
+  }, []);
+
   return (
     <CameraControls
       ref={controlsRef}
       makeDefault
       // onChange={onMove}
       enabled={!isTransitioning.current}
-      maxDistance={150}
-      minDistance={5}
+      // Allowed zoom range (section camera distances are ~25-45)
+      maxDistance={60}
+      minDistance={15}
       maxPolarAngle={Math.PI / 1.5}
       minPolarAngle={Math.PI / 8}
       // Add rotation constraints for each section

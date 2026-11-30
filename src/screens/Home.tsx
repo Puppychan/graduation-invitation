@@ -71,7 +71,7 @@ export default function Home() {
     <div className={twMerge(`w-screen relative`, theme.background, "h-[80vh] lg:h-screen")}>
       {/* <div className="w-screen h-screen bg-gradient-to-br from-slate-950 via-indigo-900 to-blue-950"> */}
       <Canvas dpr={[1, 2]}>
-        <Suspense fallback={<CanvasLoader />}>
+        <Suspense fallback={null}>
           <Scene
             setCurrentSection={setCurrentSection}
             currentSection={currentSection}
@@ -115,6 +115,7 @@ export default function Home() {
           <Bloom luminanceThreshold={0.2} intensity={1} radius={1} />
         </EffectComposer>
       </Canvas>
+      <CanvasLoader />
       <BottomBar
         onPrev={onClickPrevSection}
         onNext={onClickNextSection}
