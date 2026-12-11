@@ -48,7 +48,6 @@ function GumText({
 
   return (
     <Center position={position} rotation={rotation}>
-      {/* <Physics gravity={[0, 10, 0]}> */}
       <Float speed={1}>
         <Suspense fallback={null}>
         <Text3D
@@ -71,7 +70,6 @@ function GumText({
         </Text3D>
         </Suspense>
       </Float>
-      {/* </Physics> */}
     </Center>
   );
 }

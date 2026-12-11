@@ -83,7 +83,6 @@ The app is a single-page app, so every path must serve `index.html`. On Netlify 
 - three - Core 3D library
 - @react-three/fiber – WebGL renderer for React
 - @react-three/drei – Helpers and abstractions
-- @react-three/cannon - Physics engine for 3D objects
 - @react-three/postprocessing – Postprocessing, ambient light and glow effects
 
 ### Supporting Libraries

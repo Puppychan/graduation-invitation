@@ -2,7 +2,6 @@ import { memo } from "react";
 import {
   Sparkles,
 } from "@react-three/drei";
-import { Physics } from "@react-three/cannon";
 import GraduationCard from "../components/3d-shapes/GraduationCard";
 import { scaled } from "../utils/quality";
 import CherryBlossomPetals from "../components/3d-shapes/CherryBlossomPetal";
@@ -22,9 +21,7 @@ function InvitationSection({
   return (
     <group position={position}>
       <GraduationCard position={[0, 0, -2.5]} />
-      <Physics gravity={[0, -0.2, 0]}>
-        <CherryBlossomPetals count={scaled(100)} />
-      </Physics>
+      <CherryBlossomPetals count={scaled(100)} />
       <Sparkles color="#ff99ec" size={10} scale={50} count={scaled(200)} speed={0.5} />
 
       <Sakura position={[-10, -5, -2]} scale={[0.5, 0.7, 0.5]} />

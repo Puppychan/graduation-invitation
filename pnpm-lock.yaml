@@ -11,9 +11,6 @@ importers:
 
   .:
     dependencies:
-      '@react-three/cannon':
-        specifier: ^6.6.0
-        version: 6.6.0(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.175.0))(react@19.3.1)(three@0.175.0)(typescript@5.9.3)
       '@react-three/drei':
         specifier: ^10.7.9
         version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.175.0))(@types/react@19.3.3)(@types/three@0.175.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.175.0)
@@ -248,18 +245,6 @@ packages:
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
-
-  '@pmndrs/cannon-worker-api@2.4.0':
-    resolution: {integrity: sha512-oJA1Bboc+WObksRaGDKJG0Wna9Q75xi1MdXVAZ9qXzBOyPsadmAnrmiKOEF0R8v/4zsuJElvscNZmyo3msbZjA==}
-    peerDependencies:
-      three: '>=0.139'
-
-  '@react-three/cannon@6.6.0':
-    resolution: {integrity: sha512-lP9rJoVHQi0w+dYF8FJAm2xr5eLfNEckb04j72kjqndUkuOPr26N4rSBhQbHl5b5N3tEnhQaIMungAvHkcY8/A==}
-    peerDependencies:
-      '@react-three/fiber': '>=8'
-      react: '>=18'
-      three: '>=0.139'
 
   '@react-three/drei@10.7.9':
     resolution: {integrity: sha512-wP4Y6o58KFi+hT1zCfjJarRtPCT6WW/lo53WMiA/aCORuUvBzW916XsCtadnIB1KB+3IQNcDU5JeVh/gYb8MYw==}
@@ -694,19 +679,6 @@ packages:
 
   caniuse-lite@1.0.30001829:
     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
-
-  cannon-es-debugger@1.0.0:
-    resolution: {integrity: sha512-sE9lDOBAYFKlh+0w+cvWKwUhJef8HYnUSVPWPL0jD15MAuVRQKno4QYZSGxgOoJkMR3mQqxL4bxys2b3RSWH8g==}
-    peerDependencies:
-      cannon-es: 0.x
-      three: 0.x
-      typescript: '>=3.8'
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
-  cannon-es@0.20.0:
-    resolution: {integrity: sha512-eZhWTZIkFOnMAJOgfXJa9+b3kVlvG+FX4mdkpePev/w/rP5V8NRquGyEozcjPfEoXUlb+p7d9SUcmDSn14prOA==}
 
   chalk@4.1.2:
     resolution: {integrity: sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==}
@@ -1795,21 +1767,6 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@pmndrs/cannon-worker-api@2.4.0(three@0.175.0)':
-    dependencies:
-      three: 0.175.0
-
-  '@react-three/cannon@6.6.0(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.175.0))(react@19.3.1)(three@0.175.0)(typescript@5.9.3)':
-    dependencies:
-      '@pmndrs/cannon-worker-api': 2.4.0(three@0.175.0)
-      '@react-three/fiber': 9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.175.0)
-      cannon-es: 0.20.0
-      cannon-es-debugger: 1.0.0(cannon-es@0.20.0)(three@0.175.0)(typescript@5.9.3)
-      react: 19.3.1
-      three: 0.175.0
-    transitivePeerDependencies:
-      - typescript
-
   '@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.175.0))(@types/react@19.3.3)(@types/three@0.175.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.175.0)':
     dependencies:
       '@babel/runtime': 7.29.16
@@ -2198,15 +2155,6 @@ snapshots:
       three: 0.175.0
 
   caniuse-lite@1.0.30001829: {}
-
-  cannon-es-debugger@1.0.0(cannon-es@0.20.0)(three@0.175.0)(typescript@5.9.3):
-    dependencies:
-      cannon-es: 0.20.0
-      three: 0.175.0
-    optionalDependencies:
-      typescript: 5.9.3
-
-  cannon-es@0.20.0: {}
 
   chalk@4.1.2:
     dependencies:

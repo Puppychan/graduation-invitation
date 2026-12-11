@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { Physics } from "@react-three/cannon";
 import { Sparkles } from "@react-three/drei";
 import SchoolCard from "../components/3d-shapes/SchoolCard";
 import { Tree } from "../components/3d-models/Tree";
@@ -39,16 +38,13 @@ function SchoolSection({ position }: SchoolSectionProps) {
         fontSize={0.5}
       />
 
-      {/* Physics for the graduate hats and other elements */}
-      <Physics gravity={[0, -0.5, 0]}>
-        <RMITConfetti count={scaled(150)} />
+      <RMITConfetti count={scaled(150)} />
 
-        {/* RMIT Campus model in the background */}
-        <RMITCampus position={[0, 0, -3]} scale={0.8} />
-        <Tree position={[-9, -6, -3]} scale={0.1} />
-        <Tree position={[-7, -6, -8]} scale={[0.1, 0.15, 0.1]} />
-        <Sakura position={[7, -6, -3]} scale={0.5} />
-      </Physics>
+      {/* RMIT Campus model in the background */}
+      <RMITCampus position={[0, 0, -3]} scale={0.8} />
+      <Tree position={[-9, -6, -3]} scale={0.1} />
+      <Tree position={[-7, -6, -8]} scale={[0.1, 0.15, 0.1]} />
+      <Sakura position={[7, -6, -3]} scale={0.5} />
       <Grass position={[5, -7, -10]} scale={[25, 7, 14]} />
 
       {/* Add confetti to celebrate graduation */}

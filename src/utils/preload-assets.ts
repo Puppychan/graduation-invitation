@@ -1,4 +1,4 @@
-import { FontLoader } from 'three/examples/jsm/Addons.js';
+import { FontLoader } from 'three/examples/jsm/loaders/FontLoader.js';
 // preload-assets.ts
 import { useGLTF, useTexture } from "@react-three/drei";
 import { useLoader } from "@react-three/fiber";

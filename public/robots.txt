@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://graduation-invitation.yongyang-tech.work/sitemap.xml
