@@ -26,13 +26,20 @@ export default defineConfig({
         // Keep libraries in their own chunks so a redeploy of app code
         // doesn't make visitors re-download three.js.
         codeSplitting: {
-          // Don't drag shared deps like React into these chunks, or the
-          // intro page would have to load them up front.
-          includeDependenciesRecursively: false,
+          // A group also takes in what its modules import. React gets its own
+          // group first, so the 3D groups can't pull it in and force the intro
+          // page to load them. (Don't use includeDependenciesRecursively:
+          // false here: it breaks module init order and crashes the scene.)
           groups: [
-            { name: "three", test: /[\\/]node_modules[\\/]three[\\/]/ },
+            {
+              name: "react",
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            { name: "three", test: /[\\/]node_modules[\\/]three[\\/]/, priority: 20 },
             {
               name: "react-three",
+              priority: 10,
               test: /[\\/]node_modules[\\/](@react-three[\\/]|three-stdlib|troika-|postprocessing|camera-controls|n8ao|@monogrid[\\/]gainmap-js|bidi-js|webgl-sdf-generator)/,
             },
           ],
